@@ -1,0 +1,1 @@
+Full-stack lead generation & email marketing SaaS — React, Node.js, Express, PostgreSQL, Auth0. Final Year Project.
