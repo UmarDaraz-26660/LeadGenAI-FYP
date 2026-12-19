@@ -1,117 +1,4 @@
-// import {
-//   Table,
-//   TableBody,
-//   TableCell,
-//   TableHead,
-//   TableHeader,
-//   TableRow,
-// } from "@/components/ui/table";
-// import { Button } from "@/components/ui/button";
-// import { Download } from "lucide-react";
-// import { useToast } from "@/hooks/use-toast";
-
-// interface Lead {
-//   id: number;
-//   companyName: string;
-//   email: string;
-//   website: string;
-//   linkedin: string;
-//   twitter: string;
-// }
-
-// interface LeadsTableProps {
-//   leads: Lead[];
-// }
-
-// const LeadsTable = ({ leads }: LeadsTableProps) => {
-//   const { toast } = useToast();
-
-//   const handleExportCSV = () => {
-//     if (leads.length === 0) {
-//       toast({
-//         title: "No data to export",
-//         description: "Please scrape some leads first",
-//         variant: "destructive",
-//       });
-//       return;
-//     }
-
-//     const headers = ["Company Name", "Email", "Website", "LinkedIn", "Twitter"];
-//     const csvContent = [
-//       headers.join(","),
-//       ...leads.map((lead) =>
-//         [lead.companyName, lead.email, lead.website, lead.linkedin, lead.twitter].join(",")
-//       ),
-//     ].join("\n");
-
-//     const blob = new Blob([csvContent], { type: "text/csv" });
-//     const url = window.URL.createObjectURL(blob);
-//     const a = document.createElement("a");
-//     a.href = url;
-//     a.download = `leads_${new Date().toISOString().split("T")[0]}.csv`;
-//     a.click();
-//     window.URL.revokeObjectURL(url);
-
-//     toast({
-//       title: "Export successful",
-//       description: `Exported ${leads.length} leads to CSV`,
-//     });
-//   };
-
-//   if (leads.length === 0) {
-//     return (
-//       <div className="text-center py-12 border border-dashed rounded-lg">
-//         <p className="text-muted-foreground">No leads yet. Start scraping to see results here.</p>
-//       </div>
-//     );
-//   }
-
-//   return (
-//     <div className="space-y-4">
-//       <div className="flex justify-between items-center">
-//         <h3 className="text-lg font-semibold">Scraped Leads ({leads.length})</h3>
-//         <Button onClick={handleExportCSV} variant="outline">
-//           <Download className="mr-2 h-4 w-4" />
-//           Export to CSV
-//         </Button>
-//       </div>
-     
-
-
-//       <div className="border rounded-lg">
-        
-//         <Table>
-//           <TableHeader>
-//             <TableRow>
-//               <TableHead>Company Name</TableHead>
-//               <TableHead>Email</TableHead>
-//               <TableHead>Website</TableHead>
-//               <TableHead>Phone</TableHead>
-//               <TableHead>Twitter</TableHead>
-//             </TableRow>
-//           </TableHeader>
-//           <TableBody>
-//             {leads.map((lead) => (
-//               <TableRow key={lead.id}>
-//                 <TableCell className="font-medium">{lead.companyName}</TableCell>
-//                 <TableCell>{lead.email}</TableCell>
-//                 <TableCell>{lead.website}</TableCell>
-//                 <TableCell>{lead.linkedin}</TableCell>
-//                 <TableCell>{lead.twitter}</TableCell>
-//               </TableRow>
-//             ))}
-//           </TableBody>
-//         </Table>
-//       </div>
-//     </div>
-//   );
-// };
-
-
-// export default LeadsTable;
-
-
-
+import { useState } from "react";
 import {
   Table,
   TableBody,
@@ -121,7 +8,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Download } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Download, Search, ExternalLink, Mail, Phone, Building2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface Lead {
@@ -138,9 +27,20 @@ interface LeadsTableProps {
 
 const LeadsTable = ({ leads }: LeadsTableProps) => {
   const { toast } = useToast();
+  const [query, setQuery] = useState("");
+
+  const filtered = leads.filter((l) => {
+    const q = query.toLowerCase();
+    return (
+      (l.companyName || "").toLowerCase().includes(q) ||
+      (l.email || "").toLowerCase().includes(q) ||
+      (l.website || "").toLowerCase().includes(q) ||
+      (l.phone || "").toLowerCase().includes(q)
+    );
+  });
 
   const handleExportCSV = () => {
-    if (leads.length === 0) {
+    if (filtered.length === 0) {
       toast({
         title: "No data to export",
         description: "Please scrape some leads first",
@@ -150,20 +50,21 @@ const LeadsTable = ({ leads }: LeadsTableProps) => {
     }
 
     const headers = ["Company Name", "Email", "Phone", "Website"];
+    const escapeCsv = (val: string) => `"${(val || "").replace(/"/g, '""')}"`;
 
     const csvContent = [
       headers.join(","),
-      ...leads.map((lead) =>
+      ...filtered.map((lead) =>
         [
-          lead.companyName || "",
-          lead.email || "",
-          lead.phone || "",
-          lead.website || "",
+          escapeCsv(lead.companyName),
+          escapeCsv(lead.email),
+          escapeCsv(lead.phone),
+          escapeCsv(lead.website),
         ].join(",")
       ),
     ].join("\n");
 
-    const blob = new Blob([csvContent], { type: "text/csv" });
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -173,51 +74,103 @@ const LeadsTable = ({ leads }: LeadsTableProps) => {
 
     toast({
       title: "Export successful",
-      description: `Exported ${leads.length} leads to CSV`,
+      description: `Exported ${filtered.length} leads to CSV`,
     });
   };
 
   if (leads.length === 0) {
     return (
-      <div className="text-center py-12 border border-dashed rounded-lg">
-        <p className="text-muted-foreground">
-          No leads yet. Start scraping to see results here.
+      <div className="saas-card flex flex-col items-center justify-center text-center py-16 px-6 border-dashed">
+        <div className="w-12 h-12 rounded-2xl bg-muted flex items-center justify-center mb-3">
+          <Building2 className="h-6 w-6 text-muted-foreground" />
+        </div>
+        <h3 className="text-base font-semibold">No leads yet</h3>
+        <p className="text-sm text-muted-foreground mt-1 max-w-sm">
+          Enter a category and location to start scraping businesses and extracting contact emails.
         </p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex justify-between items-center">
-        <h3 className="text-lg font-semibold">
-          Scraped Leads ({leads.length})
-        </h3>
-        <Button onClick={handleExportCSV} variant="outline">
-          <Download className="mr-2 h-4 w-4" />
-          Export to CSV
-        </Button>
+    <div className="saas-card overflow-hidden">
+      <div className="p-4 border-b border-border/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <h3 className="text-base font-bold">Scraped Leads</h3>
+          <Badge variant="secondary" className="rounded-full font-semibold">
+            {filtered.length}
+          </Badge>
+        </div>
+
+        <div className="flex items-center gap-2.5">
+          <div className="relative flex-1 sm:w-56">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+            <Input
+              placeholder="Filter leads..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="pl-8 h-9 text-sm"
+            />
+          </div>
+          <Button onClick={handleExportCSV} variant="outline" size="sm" className="h-9 gap-1.5 shrink-0">
+            <Download className="h-3.5 w-3.5" />
+            Export CSV
+          </Button>
+        </div>
       </div>
 
-      <div className="border rounded-lg overflow-x-auto">
+      <div className="overflow-x-auto">
         <Table>
           <TableHeader>
-            <TableRow>
-              <TableHead>Company Name</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Phone</TableHead>
-              <TableHead>Website</TableHead>
+            <TableRow className="bg-muted/40 hover:bg-muted/40">
+              <TableHead className="font-semibold">Company</TableHead>
+              <TableHead className="font-semibold">Email</TableHead>
+              <TableHead className="font-semibold">Phone</TableHead>
+              <TableHead className="font-semibold">Website</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {leads.map((lead) => (
-              <TableRow key={lead.id}>
-                <TableCell className="font-medium">
-                  {lead.companyName}
+            {filtered.map((lead, idx) => (
+              <TableRow key={lead.id ?? idx} className="hover:bg-muted/40 transition-colors">
+                <TableCell className="font-medium">{lead.companyName || "—"}</TableCell>
+                <TableCell>
+                  {lead.email ? (
+                    <a
+                      href={`mailto:${lead.email}`}
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
+                    >
+                      <Mail className="h-3.5 w-3.5 shrink-0" />
+                      {lead.email}
+                    </a>
+                  ) : (
+                    <span className="text-xs text-muted-foreground">Not found</span>
+                  )}
                 </TableCell>
-                <TableCell>{lead.email}</TableCell>
-                <TableCell>{lead.phone}</TableCell>
-                <TableCell>{lead.website}</TableCell>
+                <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
+                  {lead.phone && lead.phone !== "N/A" ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <Phone className="h-3 w-3" />
+                      {lead.phone}
+                    </span>
+                  ) : (
+                    "—"
+                  )}
+                </TableCell>
+                <TableCell>
+                  {lead.website ? (
+                    <a
+                      href={lead.website.startsWith("http") ? lead.website : `https://${lead.website}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors max-w-[200px] truncate"
+                    >
+                      <span className="truncate">{lead.website.replace(/^https?:\/\//, "")}</span>
+                      <ExternalLink className="h-3 w-3 shrink-0" />
+                    </a>
+                  ) : (
+                    <span className="text-xs text-muted-foreground">—</span>
+                  )}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>

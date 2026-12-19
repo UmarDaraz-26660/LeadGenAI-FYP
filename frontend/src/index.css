@@ -2,102 +2,56 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
+/* Premium Obsidian Dark SaaS Design System — Linear / Raycast / Vercel Aesthetic */
 
 @layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 222 47% 11%;
-
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
-
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-
-    --primary: 217 91% 60%;
-    --primary-foreground: 0 0% 100%;
-
-    --secondary: 214 32% 91%;
-    --secondary-foreground: 222 47% 11%;
-
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;
-
-    --accent: 262 83% 58%;
-    --accent-foreground: 0 0% 100%;
-
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
-
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 217 91% 60%;
-
-    --radius: 0.5rem;
-
-    --sidebar-background: 222 47% 11%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 217 91% 60%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 215 28% 17%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 215 28% 17%;
-    --sidebar-ring: 217 91% 60%;
-
-    /* Custom tokens */
-    --hero-gradient: linear-gradient(135deg, hsl(217 91% 60%) 0%, hsl(262 83% 58%) 100%);
-    --card-hover: 210 40% 98%;
-    --success: 142 76% 36%;
-    --success-foreground: 0 0% 100%;
-    --glow-primary: 0 0 60px hsl(217 91% 60% / 0.4);
-    --glow-accent: 0 0 80px hsl(262 83% 58% / 0.3);
-  }
-
+  :root,
   .dark {
-    --background: 222 47% 11%;
+    --background: 228 45% 5%;
     --foreground: 210 40% 98%;
 
-    --card: 222 84% 5%;
+    --card: 226 38% 8.5%;
     --card-foreground: 210 40% 98%;
 
-    --popover: 222 84% 5%;
+    --popover: 226 40% 8%;
     --popover-foreground: 210 40% 98%;
 
-    --primary: 217 91% 60%;
+    --primary: 234 89% 67%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 217 33% 18%;
+    --secondary: 225 28% 14%;
     --secondary-foreground: 210 40% 98%;
 
-    --muted: 217 33% 18%;
-    --muted-foreground: 215 20% 65%;
+    --muted: 225 28% 13%;
+    --muted-foreground: 218 17% 62%;
 
-    --accent: 262 83% 58%;
+    --accent: 266 85% 68%;
     --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 63% 31%;
+    --destructive: 0 74% 55%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 217 33% 18%;
-    --input: 217 33% 18%;
-    --ring: 217 91% 60%;
+    --border: 225 24% 16%;
+    --input: 225 26% 17%;
+    --ring: 234 89% 67%;
 
-    --sidebar-background: 222 47% 11%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 217 91% 60%;
+    --radius: 0.7rem;
+
+    --sidebar-background: 228 48% 4.5%;
+    --sidebar-foreground: 214 25% 84%;
+    --sidebar-primary: 234 89% 67%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 215 28% 17%;
+    --sidebar-accent: 226 32% 12%;
     --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 215 28% 17%;
-    --sidebar-ring: 217 91% 60%;
+    --sidebar-border: 226 26% 13%;
+    --sidebar-ring: 234 89% 67%;
 
-    --hero-gradient: linear-gradient(135deg, hsl(217 91% 60%) 0%, hsl(262 83% 58%) 100%);
-    --card-hover: 217 33% 20%;
-    --success: 142 76% 36%;
+    --hero-gradient: linear-gradient(135deg, hsl(234 89% 65%) 0%, hsl(266 85% 66%) 55%, hsl(199 89% 56%) 100%);
+    --card-hover: 226 36% 11%;
+    --success: 152 69% 45%;
     --success-foreground: 0 0% 100%;
+    --glow-primary: 0 0 40px -8px hsl(234 89% 65% / 0.5);
+    --glow-accent: 0 0 60px -12px hsl(266 85% 66% / 0.4);
   }
 }
 
@@ -106,14 +60,43 @@ All colors MUST be HSL.
     @apply border-border;
   }
 
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased selection:bg-primary/30 selection:text-white;
+    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     font-feature-settings: "rlig" 1, "calt" 1;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, hsl(234 89% 60% / 0.14), transparent);
+    background-attachment: fixed;
   }
 
   h1, h2, h3, h4, h5, h6 {
+    font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
     @apply font-bold tracking-tight;
   }
+}
+
+/* Sleek dark scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(228 45% 5%);
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(225 24% 20%);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(225 24% 28%);
 }
 
 @layer utilities {
@@ -121,16 +104,52 @@ All colors MUST be HSL.
     background: var(--hero-gradient);
   }
 
+  .text-gradient {
+    background: linear-gradient(135deg, #818cf8 0%, #c084fc 50%, #38bdf8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .glass {
+    @apply bg-background/75 backdrop-blur-xl border-white/[0.08];
+  }
+
+  /* Specular dark glass cards with subtle top-edge shine */
+  .saas-card {
+    @apply relative bg-card/85 backdrop-blur-md border border-white/[0.08] rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.35)] transition-all duration-300;
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
+      0 10px 30px -10px rgba(0, 0, 0, 0.5);
+  }
+
+  .saas-card-hover {
+    @apply saas-card hover:border-primary/40 hover:bg-card hover:-translate-y-0.5;
+  }
+
+  .saas-card-hover:hover {
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.1),
+      0 14px 36px -12px rgba(99, 102, 241, 0.25);
+  }
+
+  .bg-grid-pattern {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
   .glow-effect {
     box-shadow: var(--glow-primary);
   }
 
   .animate-fade-in {
-    animation: fadeIn 0.8s ease-in-out;
+    animation: fadeIn 0.45s ease-out both;
   }
 
   .animate-slide-up {
-    animation: slideUp 0.8s ease-out;
+    animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
   .animate-float {
@@ -138,22 +157,18 @@ All colors MUST be HSL.
   }
 
   .animate-pulse-slow {
-    animation: pulseSlow 3s ease-in-out infinite;
+    animation: pulseSlow 4s ease-in-out infinite;
   }
 
   @keyframes fadeIn {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
 
   @keyframes slideUp {
     from {
       opacity: 0;
-      transform: translateY(30px);
+      transform: translateY(20px);
     }
     to {
       opacity: 1;
@@ -162,20 +177,12 @@ All colors MUST be HSL.
   }
 
   @keyframes float {
-    0%, 100% {
-      transform: translateY(0px);
-    }
-    50% {
-      transform: translateY(-20px);
-    }
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-12px); }
   }
 
   @keyframes pulseSlow {
-    0%, 100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.5;
-    }
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 0.25; }
   }
 }

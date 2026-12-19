@@ -1,40 +1,76 @@
 import Navbar from "@/components/Navbar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Search, Mail, FileDown, BarChart3, Target, Zap } from "lucide-react";
+import {
+  Search,
+  Mail,
+  FileDown,
+  BarChart3,
+  ShieldCheck,
+  Hash,
+  Sparkles,
+  ArrowRight,
+  Check,
+  Zap,
+} from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useAuth0 } from "@auth0/auth0-react";
 import robotWorkspace from "@/assets/robot-workspace.png";
-
 
 const Index = () => {
   const navigate = useNavigate();
+  const { isAuthenticated, loginWithRedirect } = useAuth0();
 
-
-
-
-
+  const handleGetStarted = () => {
+    if (isAuthenticated) {
+      navigate("/dashboard");
+    } else {
+      loginWithRedirect();
+    }
+  };
 
   const features = [
     {
-      
       icon: Search,
-      title: "Smart Lead Scraping",
-      description: "Extract company data including emails, social links, and contact info from any category",
+      title: "Google Maps Lead Scraper",
+      description:
+        "Extract targeted B2B leads by category and location and crawl company websites for clean contact emails.",
+      color: "text-blue-400 bg-blue-500/15 ring-1 ring-blue-500/25",
+    },
+    {
+      icon: ShieldCheck,
+      title: "Single & Bulk Email Validator",
+      description:
+        "Verify email syntax, filter disposable providers, and check live DNS MX records before you send.",
+      color: "text-emerald-400 bg-emerald-500/15 ring-1 ring-emerald-500/25",
     },
     {
       icon: Mail,
       title: "Automated Email Sequences",
-      description: "Create personalized email campaigns that run on autopilot",
+      description:
+        "Connect your own SMTP server and send throttled, personalized outreach campaigns with full delivery logs.",
+      color: "text-indigo-400 bg-indigo-500/15 ring-1 ring-indigo-500/25",
     },
     {
-      icon: FileDown,
-      title: "Easy Export",
-      description: "Download your leads as CSV files ready for your CRM",
+      icon: Hash,
+      title: "Trending Hashtag Generator",
+      description:
+        "Discover real-time trending hashtags powered by Google Trends to boost reach across social campaigns.",
+      color: "text-purple-400 bg-purple-500/15 ring-1 ring-purple-500/25",
     },
     {
       icon: BarChart3,
-      title: "Analytics & Insights",
-      description: "Track open rates, click-through rates, and campaign performance",
+      title: "Live Analytics Dashboard",
+      description:
+        "Monitor scraped leads, validation totals, campaign delivery rates, and recent workspace activity in one view.",
+      color: "text-amber-400 bg-amber-500/15 ring-1 ring-amber-500/25",
+    },
+    {
+      icon: FileDown,
+      title: "One-Click CSV Export",
+      description:
+        "Download clean, structured lead lists as CSV files ready for HubSpot, Salesforce, or spreadsheets.",
+      color: "text-rose-400 bg-rose-500/15 ring-1 ring-rose-500/25",
     },
   ];
 
@@ -42,345 +78,349 @@ const Index = () => {
     {
       number: "01",
       title: "Define Your Target",
-      description: "Enter the category and location of companies you want to reach",
+      description: "Choose your industry category and target location to discover high-intent local businesses.",
     },
     {
       number: "02",
-      title: "Scrape & Organize",
-      description: "Our AI extracts verified contact data and organizes it for you",
+      title: "Scrape & Verify",
+      description: "Automatically extract company emails and run MX + disposable checks so every address is clean.",
     },
     {
       number: "03",
-      title: "Launch Campaigns",
-      description: "Create email sequences and start converting leads into customers",
+      title: "Launch & Convert",
+      description: "Send paced email sequences through your SMTP and track campaign performance in real time.",
     },
   ];
 
+  const freeFeatures = [
+    "50 scraped leads per month",
+    "100 email sends per month",
+    "Single & bulk email validator",
+    "CSV lead export",
+    "Community support",
+  ];
 
+  const proFeatures = [
+    "5,000 scraped leads per month",
+    "10,000 email sends per month",
+    "Automated SMTP email sequences",
+    "Google Trends hashtag generator",
+    "Full analytics dashboard & priority support",
+  ];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background text-foreground">
       <Navbar />
 
       {/* Hero Section */}
-      <section className="relative container mx-auto px-4 py-20 md:py-32 overflow-hidden">
-        <div className="absolute top-20 right-10 w-72 h-72 hero-gradient opacity-20 blur-3xl rounded-full animate-pulse-slow"></div>
-        <div className="absolute bottom-20 left-10 w-96 h-96 bg-accent/20 opacity-20 blur-3xl rounded-full animate-pulse-slow"></div>
-        
-        <div className="grid lg:grid-cols-2 gap-12 items-center relative z-10">
-          <div className="space-y-8 animate-slide-up">
-            <div className="inline-block animate-fade-in">
-              <div className="bg-gradient-to-r from-primary/20 to-accent/20 text-primary px-5 py-2 rounded-full text-sm font-semibold border border-primary/20 shadow-lg">
-                ✨ AI-Powered Lead Generation
+      <section className="relative overflow-hidden border-b border-white/[0.06] bg-grid-pattern">
+        <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 h-[420px] w-[720px] rounded-full hero-gradient opacity-20 blur-[120px] animate-pulse-slow" />
+        <div className="pointer-events-none absolute bottom-0 right-0 h-80 w-80 rounded-full bg-cyan-500/10 blur-[100px]" />
+
+        <div className="container mx-auto px-4 sm:px-6 py-20 md:py-28 relative z-10">
+          <div className="grid lg:grid-cols-12 gap-12 items-center">
+            <div className="lg:col-span-7 space-y-7 animate-slide-up">
+              <div className="inline-flex items-center gap-2 rounded-full border border-indigo-400/25 bg-indigo-500/10 px-4 py-1.5 text-xs sm:text-sm font-medium text-indigo-300 shadow-[0_0_24px_-6px_rgba(99,102,241,0.6)]">
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>AI-Powered B2B Lead Generation &amp; Outreach</span>
+              </div>
+
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.06] text-white">
+                Find, Verify &amp; Convert Leads{" "}
+                <span className="text-gradient">Effortlessly</span>
+              </h1>
+
+              <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl leading-relaxed">
+                Scrape targeted Google Maps businesses, validate emails in bulk, and run automated
+                SMTP outreach campaigns — all from one sleek dark workspace.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-3.5 pt-2">
+                <Button
+                  size="lg"
+                  onClick={handleGetStarted}
+                  className="hero-gradient text-white border-0 h-12 px-7 text-base font-semibold glow-effect hover:opacity-95 transition-all gap-2 rounded-xl"
+                >
+                  {isAuthenticated ? "Open Dashboard" : "Get Started Free"}
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+                <Button
+                  size="lg"
+                  variant="outline"
+                  asChild
+                  className="h-12 px-7 text-base font-medium border-white/[0.1] bg-white/[0.03] hover:bg-white/[0.08] rounded-xl"
+                >
+                  <a href="#how-it-works">See How It Works</a>
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-3 gap-6 pt-8 border-t border-white/[0.08] max-w-lg">
+                <div>
+                  <div className="text-2xl sm:text-3xl font-extrabold text-gradient">10K+</div>
+                  <div className="text-xs sm:text-sm text-muted-foreground mt-0.5">Active Users</div>
+                </div>
+                <div>
+                  <div className="text-2xl sm:text-3xl font-extrabold text-gradient">1M+</div>
+                  <div className="text-xs sm:text-sm text-muted-foreground mt-0.5">Leads Scraped</div>
+                </div>
+                <div>
+                  <div className="text-2xl sm:text-3xl font-extrabold text-gradient">98%</div>
+                  <div className="text-xs sm:text-sm text-muted-foreground mt-0.5">MX Accuracy</div>
+                </div>
               </div>
             </div>
-            
-            <h1 className="text-5xl md:text-7xl font-bold leading-tight">
-              Find & Convert Leads{" "}
-              <span className="hero-gradient bg-clip-text text-white animate-fade-in rounded-2xl text-5xl">Effortlessly</span>
-            </h1>
-            
-            <p className="text-xl md:text-2xl text-muted-foreground leading-relaxed">
-              Automate lead scraping, personalize outreach, and grow your business with AI-powered email
-              marketing that actually converts.
-            </p>
 
-            <div className="flex flex-wrap gap-4 pt-4">
-              <Button size="lg" variant="hero" onClick={() => navigate("/auth")} className="text-lg px-8 shadow-xl hover:shadow-2xl transition-all hover:scale-105">
-                Get Started Free
-              </Button>
-              <Button size="lg" variant="outline" className="text-lg px-8 hover:scale-105 transition-all">
-                Watch Demo
-              </Button>
-            </div>
-
-            <div className="grid grid-cols-3 gap-6 pt-8 border-t border-border/50">
-              <div className="text-center lg:text-left">
-                <div className="text-3xl md:text-4xl font-bold hero-gradient bg-clip-text text-white rounded-2xl p-3">10K+</div>
-                <div className="text-sm text-muted-foreground mt-1">Active Users</div>
+            <div className="lg:col-span-5 relative animate-fade-in">
+              <div className="absolute -inset-4 hero-gradient opacity-25 blur-3xl rounded-3xl" />
+              <div className="relative rounded-2xl border border-white/[0.1] bg-card/85 p-3 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.7)] backdrop-blur-xl animate-float">
+                <img
+                  src={robotWorkspace}
+                  alt="AI robot working on lead generation"
+                  className="w-full rounded-xl object-cover ring-1 ring-white/[0.06]"
+                />
+                <div className="mt-3 flex items-center justify-between rounded-xl border border-white/[0.06] bg-white/[0.03] px-3.5 py-2.5 text-xs">
+                  <div className="flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="font-medium text-white">Live Pipeline Active</span>
+                  </div>
+                  <span className="text-muted-foreground">Scraper · Validator · SMTP</span>
+                </div>
               </div>
-              <div className="text-center lg:text-left">
-                <div className="text-3xl md:text-4xl font-bold hero-gradient bg-clip-text text-white rounded-2xl p-3">1M+</div>
-                <div className="text-sm text-muted-foreground mt-1">Leads Generated</div>
-              </div>
-              <div className="text-center lg:text-left">
-                <div className="text-3xl md:text-4xl font-bold hero-gradient bg-clip-text text-white rounded-2xl p-3">45%</div>
-                <div className="text-sm text-muted-foreground mt-1">Avg. Open Rate</div>
-              </div>
-            </div>
-          </div>
-
-          <div className="relative animate-fade-in">
-            <div className="absolute -inset-4 hero-gradient opacity-30 blur-3xl rounded-full animate-pulse-slow"></div>
-            <div className="relative animate-float">
-              <img
-                src={robotWorkspace}
-                alt="AI robot working on lead generation"
-                className="w-full rounded-2xl shadow-2xl"
-              />
             </div>
           </div>
         </div>
       </section>
 
       {/* Features Section */}
-      <section id="features" className="relative container mx-auto px-4 py-24 bg-muted/30">
-        <div className="text-center mb-16 animate-slide-up">
-          <div className="inline-block mb-4">
-            <div className="bg-primary/10 text-primary px-4 py-1 rounded-full text-sm font-semibold">
-              FEATURES
-            </div>
+      <section id="features" className="py-24 border-b border-white/[0.06] relative">
+        <div className="container mx-auto px-4 sm:px-6">
+          <div className="text-center max-w-2xl mx-auto mb-16">
+            <span className="inline-block rounded-full border border-indigo-400/25 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-indigo-300 mb-4">
+              Features
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white mb-4">
+              Everything You Need to Scale Outreach
+            </h2>
+            <p className="text-base sm:text-lg text-muted-foreground">
+              Purpose-built tools to go from raw business discovery to verified inbox delivery.
+            </p>
           </div>
-          <h2 className="text-4xl md:text-5xl font-bold mb-6">Everything You Need to Scale</h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Powerful features designed to help you find, engage, and convert more leads
-          </p>
-        </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {features.map((feature, index) => (
-            <Card 
-              key={index} 
-              className="group hover:shadow-2xl hover:scale-105 transition-all duration-300 border-2 hover:border-primary/50 bg-card/50 backdrop-blur"
-              style={{ animationDelay: `${index * 100}ms` }}
-            >
-              <CardHeader>
-                <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                  <feature.icon className="h-7 w-7 text-primary group-hover:text-accent transition-colors" />
-                </div>
-                <CardTitle className="text-xl group-hover:text-primary transition-colors">{feature.title}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <CardDescription className="text-base leading-relaxed">{feature.description}</CardDescription>
-              </CardContent>
-            </Card>
-          ))}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {features.map((feature, index) => (
+              <Card key={index} className="saas-card-hover group">
+                <CardHeader className="pb-3">
+                  <div
+                    className={`w-11 h-11 rounded-xl flex items-center justify-center mb-3 transition-transform group-hover:scale-105 ${feature.color}`}
+                  >
+                    <feature.icon className="h-5 w-5" />
+                  </div>
+                  <CardTitle className="text-lg font-bold text-white group-hover:text-indigo-300 transition-colors">
+                    {feature.title}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <CardDescription className="text-sm leading-relaxed">
+                    {feature.description}
+                  </CardDescription>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         </div>
       </section>
 
       {/* How It Works */}
-      <section id="how-it-works" className="container mx-auto px-4 py-24">
-        <div className="text-center mb-16 animate-slide-up">
-          <div className="inline-block mb-4">
-            <div className="bg-accent/10 text-accent px-4 py-1 rounded-full text-sm font-semibold">
-              SIMPLE PROCESS
-            </div>
+      <section id="how-it-works" className="py-24">
+        <div className="container mx-auto px-4 sm:px-6">
+          <div className="text-center max-w-2xl mx-auto mb-16">
+            <span className="inline-block rounded-full border border-purple-400/25 bg-purple-500/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-purple-300 mb-4">
+              Workflow
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white mb-4">How It Works</h2>
+            <p className="text-base sm:text-lg text-muted-foreground">
+              Go from target niche to live outreach campaign in three streamlined steps.
+            </p>
           </div>
-          <h2 className="text-4xl md:text-5xl font-bold mb-6">How It Works</h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            From prospect to customer in three simple steps
-          </p>
-        </div>
 
-        <div className="grid md:grid-cols-3 gap-12 relative">
-          {steps.map((step, index) => (
-            <div key={index} className="relative group">
-              <div className="flex flex-col items-center text-center space-y-6 p-6 rounded-2xl hover:bg-muted/50 transition-all duration-300">
-                <div className="relative">
-                  <div className="absolute inset-0 hero-gradient opacity-20 blur-xl rounded-full group-hover:opacity-40 transition-opacity"></div>
-                  <div className="relative w-20 h-20 rounded-full hero-gradient text-white flex items-center justify-center text-3xl font-bold shadow-xl group-hover:scale-110 transition-transform">
+          <div className="grid md:grid-cols-3 gap-8 relative max-w-5xl mx-auto">
+            {steps.map((step, index) => (
+              <div key={index} className="relative">
+                <div className="saas-card-hover p-7 h-full flex flex-col items-center text-center">
+                  <div className="w-14 h-14 rounded-2xl hero-gradient text-white flex items-center justify-center text-xl font-extrabold glow-effect mb-5">
                     {step.number}
                   </div>
+                  <h3 className="text-xl font-bold text-white mb-2.5">{step.title}</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {step.description}
+                  </p>
                 </div>
-                <h3 className="text-2xl font-bold group-hover:text-primary transition-colors">{step.title}</h3>
-                <p className="text-muted-foreground text-lg leading-relaxed">{step.description}</p>
               </div>
-              {index < steps.length - 1 && (
-                <div className="hidden md:block absolute top-10 left-[60%] w-[80%] h-0.5 bg-gradient-to-r from-primary to-accent opacity-30"></div>
-              )}
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
       {/* Pricing Section */}
-      <section id="pricing" className="container mx-auto px-4 py-24 flex flex-col items-center justify-center bg-blue-50">
-        <div className="text-center mb-16 animate-slide-up">
-          <div className="inline-block mb-4">
-            <div className="bg-primary/10 text-primary px-4 py-1 rounded-full text-sm font-semibold">
-              PRICING
-            </div>
+      <section id="pricing" className="py-24 border-y border-white/[0.06] bg-white/[0.015]">
+        <div className="container mx-auto px-4 sm:px-6">
+          <div className="text-center max-w-2xl mx-auto mb-16">
+            <span className="inline-block rounded-full border border-indigo-400/25 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-indigo-300 mb-4">
+              Pricing
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-white mb-4">
+              Simple, Transparent Pricing
+            </h2>
+            <p className="text-base sm:text-lg text-muted-foreground">
+              Start free and upgrade whenever your outreach volume grows.
+            </p>
           </div>
-          <h2 className="text-4xl md:text-5xl font-bold mb-6">Simple, Transparent Pricing</h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Choose the plan that fits your business needs
-          </p>
-        </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-10 max-w-7xl mx-auto">
-          {/* Free Plan */}
-          <Card className="relative hover:shadow-2xl transition-all duration-300 border-2 hover:border-primary/50  ">
-            <CardHeader>
-              <CardTitle className="text-2xl">Free</CardTitle>
-              <CardDescription>Get started for free</CardDescription>
-              <div className="mt-4">
-                <span className="text-4xl font-bold">$0</span>
-                <span className="text-muted-foreground">/month</span>
+          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto items-stretch">
+            <Card className="saas-card flex flex-col justify-between p-2">
+              <CardHeader>
+                <CardTitle className="text-xl text-white">Starter</CardTitle>
+                <CardDescription>Perfect for testing lead discovery</CardDescription>
+                <div className="pt-4 flex items-baseline gap-1">
+                  <span className="text-4xl font-extrabold text-white">$0</span>
+                  <span className="text-sm text-muted-foreground">/month</span>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-6 flex-1 flex flex-col justify-between">
+                <ul className="space-y-3 text-sm">
+                  {freeFeatures.map((item) => (
+                    <li key={item} className="flex items-center gap-2.5 text-white/85">
+                      <span className="w-5 h-5 rounded-full bg-white/[0.08] text-indigo-300 flex items-center justify-center shrink-0">
+                        <Check className="h-3.5 w-3.5" />
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Button
+                  variant="outline"
+                  className="w-full h-11 font-medium border-white/[0.1] bg-white/[0.03] hover:bg-white/[0.08]"
+                  onClick={handleGetStarted}
+                >
+                  Start Free
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card className="relative saas-card border-primary/50 shadow-[0_0_50px_-15px_rgba(99,102,241,0.45)] flex flex-col justify-between p-2">
+              <div className="absolute -top-3.5 right-6 hero-gradient text-white px-3.5 py-1 rounded-full text-xs font-semibold shadow-md">
+                Most Popular
               </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <ul className="space-y-3">
-                <li className="flex items-start gap-2">
-                  <div className="w-5 h-5 rounded-full bg-primary/20 flex items-center justify-center mt-0.5">
-                    <div className="w-2 h-2 rounded-full bg-primary"></div>
-                  </div>
-                  <span>50 leads per month</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <div className="w-5 h-5 rounded-full bg-primary/20 flex items-center justify-center mt-0.5">
-                    <div className="w-2 h-2 rounded-full bg-primary"></div>
-                  </div>
-                  <span>100 emails per month</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <div className="w-5 h-5 rounded-full bg-primary/20 flex items-center justify-center mt-0.5">
-                    <div className="w-2 h-2 rounded-full bg-primary"></div>
-                  </div>
-                  <span>Basic templates</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <div className="w-5 h-5 rounded-full bg-primary/20 flex items-center justify-center mt-0.5">
-                    <div className="w-2 h-2 rounded-full bg-primary"></div>
-                  </div>
-                  <span>Community support</span>
-                </li>
-              </ul>
-              <Button className="w-full mt-6" onClick={() => navigate("/auth")}>
-                Start Free
-              </Button>
-            </CardContent>
-          </Card>
-
-          
-
-          {/* Professional Plan */}
-          <Card className="relative hover:shadow-2xl transition-all duration-300 border-2 border-primary shadow-lg scale-105">
-            <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground px-4 py-1 rounded-full text-sm font-semibold">
-              Most Popular
-            </div>
-            <CardHeader>
-              <CardTitle className="text-2xl">Professional</CardTitle>
-              <CardDescription>For growing businesses</CardDescription>
-              <div className="mt-4">
-                <span className="text-4xl font-bold">$50</span>
-                <span className="text-muted-foreground">/month</span>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <ul className="space-y-3">
-                <li className="flex items-start gap-2">
-                  <div className="w-5 h-5 rounded-full bg-primary/20 flex items-center justify-center mt-0.5">
-                    <div className="w-2 h-2 rounded-full bg-primary"></div>
-                  </div>
-                  <span>5,000 leads per month</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <div className="w-5 h-5 rounded-full bg-primary/20 flex items-center justify-center mt-0.5">
-                    <div className="w-2 h-2 rounded-full bg-primary"></div>
-                  </div>
-                  <span>10,000 emails per month</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <div className="w-5 h-5 rounded-full bg-primary/20 flex items-center justify-center mt-0.5">
-                    <div className="w-2 h-2 rounded-full bg-primary"></div>
-                  </div>
-                  <span>Advanced AI templates</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <div className="w-5 h-5 rounded-full bg-primary/20 flex items-center justify-center mt-0.5">
-                    <div className="w-2 h-2 rounded-full bg-primary"></div>
-                  </div>
-                  <span>Priority support</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <div className="w-5 h-5 rounded-full bg-primary/20 flex items-center justify-center mt-0.5">
-                    <div className="w-2 h-2 rounded-full bg-primary"></div>
-                  </div>
-                  <span>Analytics dashboard</span>
-                </li>
-              </ul>
-              <Button className="w-full mt-6" onClick={() => navigate("/auth")}>
-                Coming Soon 
-              </Button>
-
-            </CardContent>
-          </Card>
-
-         
+              <CardHeader>
+                <CardTitle className="text-xl text-white">Professional</CardTitle>
+                <CardDescription>For teams scaling outbound growth</CardDescription>
+                <div className="pt-4 flex items-baseline gap-1">
+                  <span className="text-4xl font-extrabold text-white">$50</span>
+                  <span className="text-sm text-muted-foreground">/month</span>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-6 flex-1 flex flex-col justify-between">
+                <ul className="space-y-3 text-sm">
+                  {proFeatures.map((item) => (
+                    <li key={item} className="flex items-center gap-2.5 text-white/90">
+                      <span className="w-5 h-5 rounded-full bg-indigo-500/20 text-indigo-300 flex items-center justify-center shrink-0">
+                        <Check className="h-3.5 w-3.5" />
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Button
+                  className="w-full h-11 hero-gradient text-white border-0 font-semibold glow-effect hover:opacity-95"
+                  onClick={handleGetStarted}
+                >
+                  Get Professional
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </section>
 
       {/* CTA Section */}
-      <section className="container mx-auto px-4 py-24">
-        <Card className="relative hero-gradient text-white border-0 overflow-hidden shadow-2xl">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl"></div>
-          <div className="absolute bottom-0 left-0 w-80 h-80 bg-white/5 rounded-full blur-3xl"></div>
-          <CardContent className="relative py-20 px-8 text-center">
-            <div className="inline-block mb-6 animate-fade-in">
-              <Zap className="h-12 w-12 mx-auto mb-4 animate-pulse" />
+      <section className="py-24">
+        <div className="container mx-auto px-4 sm:px-6">
+          <div className="relative rounded-3xl border border-indigo-400/25 bg-gradient-to-br from-indigo-600/30 via-purple-600/25 to-cyan-600/20 backdrop-blur-xl text-white overflow-hidden shadow-[0_20px_70px_-20px_rgba(99,102,241,0.45)] px-6 py-16 sm:py-20 text-center">
+            <div className="pointer-events-none absolute -top-24 -right-24 w-80 h-80 hero-gradient opacity-25 rounded-full blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 bg-cyan-500/20 rounded-full blur-3xl" />
+            <div className="relative z-10 max-w-2xl mx-auto space-y-6">
+              <div className="w-12 h-12 rounded-2xl hero-gradient flex items-center justify-center mx-auto glow-effect">
+                <Zap className="h-6 w-6 text-white" />
+              </div>
+              <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
+                Ready to Supercharge Your Pipeline?
+              </h2>
+              <p className="text-base sm:text-lg text-white/75 leading-relaxed">
+                Start scraping verified business leads and launching automated email campaigns in
+                minutes.
+              </p>
+              <div className="pt-2">
+                <Button
+                  size="lg"
+                  onClick={handleGetStarted}
+                  className="bg-white text-slate-950 hover:bg-white/90 h-12 px-8 text-base font-semibold shadow-xl gap-2 rounded-xl"
+                >
+                  {isAuthenticated ? "Go to Dashboard" : "Start Free Trial"}
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
-            <h2 className="text-4xl md:text-6xl font-bold mb-6 animate-slide-up">Ready to 10x Your Lead Generation?</h2>
-            <p className="text-xl md:text-2xl mb-10 opacity-95 max-w-3xl mx-auto leading-relaxed">
-              Join thousands of businesses using LeadGen AI to automate their outreach and close more deals
-            </p>
-            <Button 
-              size="lg" 
-              variant="outline" 
-              onClick={() => navigate("/auth")}
-              className="bg-white text-primary hover:bg-blue-400 hover:scale-110 transition-all text-lg px-10 py-6 shadow-xl"
-            >
-              Start Free Trial →
-            </Button>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-border">
-        <div className="container mx-auto px-4 py-12">
-          <div className="grid md:grid-cols-4 gap-8">
-            <div>
-              <div className="flex items-center gap-2 mb-4">
-                <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-                  <Search className="h-4 w-4 text-primary-foreground" />
+      <footer className="border-t border-white/[0.07] bg-black/20">
+        <div className="container mx-auto px-4 sm:px-6 py-12">
+          <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-8">
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-lg hero-gradient flex items-center justify-center">
+                  <Sparkles className="h-4 w-4 text-white" />
                 </div>
-                <span className="font-bold text-xl">LeadGen AI</span>
+                <span className="font-bold text-lg text-white">LeadGen AI</span>
               </div>
-              <p className="text-sm text-muted-foreground">
-                AI-powered lead generation and email marketing platform
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                AI-powered B2B lead generation, email validation, and automated outreach platform.
               </p>
             </div>
 
             <div>
-              <h4 className="font-semibold mb-4">Product</h4>
+              <h4 className="font-semibold text-sm text-white mb-3">Product</h4>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><a href="#features" className="hover:text-primary transition-colors">Features</a></li>
-                <li><a href="#pricing" className="hover:text-primary transition-colors">Pricing</a></li>
-                <li><a href="#" className="hover:text-primary transition-colors">Integrations</a></li>
+                <li><a href="#features" className="hover:text-white transition-colors">Features</a></li>
+                <li><a href="#how-it-works" className="hover:text-white transition-colors">Workflow</a></li>
+                <li><a href="#pricing" className="hover:text-white transition-colors">Pricing</a></li>
               </ul>
             </div>
 
             <div>
-              <h4 className="font-semibold mb-4">Company</h4>
+              <h4 className="font-semibold text-sm text-white mb-3">Workspace</h4>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><a href="#" className="hover:text-primary transition-colors">About</a></li>
-                <li><a href="#" className="hover:text-primary transition-colors">Blog</a></li>
-                <li><a href="#" className="hover:text-primary transition-colors">Contact</a></li>
+                <li><button onClick={() => navigate("/dashboard")} className="hover:text-white transition-colors">Dashboard</button></li>
+                <li><button onClick={() => navigate("/dashboard/scraper")} className="hover:text-white transition-colors">Lead Scraper</button></li>
+                <li><button onClick={() => navigate("/dashboard/EmailValidator")} className="hover:text-white transition-colors">Email Validator</button></li>
               </ul>
             </div>
 
             <div>
-              <h4 className="font-semibold mb-4">Legal</h4>
+              <h4 className="font-semibold text-sm text-white mb-3">Legal</h4>
               <ul className="space-y-2 text-sm text-muted-foreground">
-                <li><a href="#" className="hover:text-primary transition-colors">Privacy</a></li>
-                <li><a href="#" className="hover:text-primary transition-colors">Terms</a></li>
-                <li><a href="#" className="hover:text-primary transition-colors">Security</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">Privacy Policy</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">Terms of Service</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">Security</a></li>
               </ul>
             </div>
           </div>
 
-          <div className="border-t border-border mt-12 pt-8 text-center text-sm text-muted-foreground">
+          <div className="border-t border-white/[0.06] mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
             <p>&copy; 2026 LeadGen AI. All rights reserved.</p>
+            <p>Built with React, TypeScript, Express &amp; PostgreSQL</p>
           </div>
         </div>
       </footer>

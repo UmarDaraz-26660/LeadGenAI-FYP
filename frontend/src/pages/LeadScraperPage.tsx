@@ -6,20 +6,20 @@ const LeadScraperPage = () => {
   const [leads, setLeads] = useState<any[]>([]);
 
   return (
-    <div className="space-y-8 animate-fade-in">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold mb-2">Lead Scraper</h1>
-        <p className="text-muted-foreground">
-          Extract company data including emails, social media links, and contact information
+        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Lead Scraper</h1>
+        <p className="text-sm text-muted-foreground mt-1">
+          Discover Google Maps businesses by industry &amp; location and extract verified contact emails.
         </p>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-1">
+      <div className="grid gap-6 lg:grid-cols-12 items-start">
+        <div className="lg:col-span-4">
           <LeadScraperForm onScrapComplete={setLeads} />
         </div>
 
-        <div className="lg:col-span-2">
+        <div className="lg:col-span-8">
           <LeadsTable leads={leads} />
         </div>
       </div>
