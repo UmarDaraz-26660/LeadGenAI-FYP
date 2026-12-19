@@ -190,7 +190,7 @@ export default function EmailValidator() {
             <Button
               type="submit"
               disabled={loadingSingle}
-              className="hero-gradient text-white border-0 shadow-sm hover:opacity-95 sm:w-36"
+              className="w-full sm:w-36 hero-gradient text-white border-0 shadow-sm hover:opacity-95"
             >
               {loadingSingle ? (
                 <>
@@ -253,7 +253,7 @@ export default function EmailValidator() {
             <Button
               onClick={validateBulk}
               disabled={!csvEmails.length || loadingBulk}
-              className="hero-gradient text-white border-0 shadow-sm hover:opacity-95 h-11 px-6"
+              className="w-full sm:w-auto hero-gradient text-white border-0 shadow-sm hover:opacity-95 h-11 px-6"
             >
               {loadingBulk ? (
                 <>

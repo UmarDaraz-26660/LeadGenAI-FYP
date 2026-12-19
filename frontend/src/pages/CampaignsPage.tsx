@@ -60,7 +60,7 @@ export default function CampaignsPage() {
 
         <Button
           asChild
-          className="hero-gradient text-white border-0 shadow-sm hover:opacity-95 gap-2 self-start sm:self-auto"
+          className="w-full sm:w-auto hero-gradient text-white border-0 shadow-sm hover:opacity-95 gap-2"
         >
           <Link to="/dashboard/sequences">
             <Send className="h-4 w-4" />
@@ -125,7 +125,7 @@ export default function CampaignsPage() {
                       <XCircle className="h-3 w-3" />
                       Failed: {c.failed}
                     </Badge>
-                    <span className="ml-auto text-xs font-semibold text-muted-foreground">
+                    <span className="w-full sm:w-auto sm:ml-auto text-xs font-semibold text-muted-foreground pt-1 sm:pt-0">
                       {rate}% delivery
                     </span>
                   </div>

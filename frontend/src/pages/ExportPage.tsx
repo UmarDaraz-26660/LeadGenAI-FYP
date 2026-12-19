@@ -306,7 +306,75 @@ const ExportPage = () => {
   };
 
   const renderLeadRows = (rows: RawLead[], showMetaCols = true) => (
-    <div className="overflow-x-auto">
+    <>
+      {/* Mobile Card View */}
+      <div className="md:hidden divide-y divide-white/[0.06]">
+        {rows.map((lead, idx) => (
+          <div key={lead.id ?? idx} className="p-4 space-y-2.5">
+            <div className="flex items-start justify-between gap-2">
+              <div className="font-semibold text-sm text-white leading-snug">
+                {lead.company_name || "—"}
+              </div>
+              {showMetaCols && (
+                <span className="text-[11px] text-muted-foreground whitespace-nowrap shrink-0">
+                  {formatDateKey(lead.created_at)}
+                </span>
+              )}
+            </div>
+
+            <div className="space-y-1.5 text-xs">
+              {lead.company_email ? (
+                <a
+                  href={`mailto:${lead.company_email}`}
+                  className="flex items-center gap-2 text-indigo-400 hover:underline break-all"
+                >
+                  <Mail className="h-3.5 w-3.5 shrink-0" />
+                  <span>{lead.company_email}</span>
+                </a>
+              ) : (
+                <div className="text-muted-foreground">Email not found</div>
+              )}
+
+              {lead.phone && lead.phone !== "N/A" && (
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <Phone className="h-3.5 w-3.5 shrink-0" />
+                  <span>{lead.phone}</span>
+                </div>
+              )}
+
+              {lead.website && (
+                <a
+                  href={lead.website.startsWith("http") ? lead.website : `https://${lead.website}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center gap-2 text-muted-foreground hover:text-indigo-300 truncate"
+                >
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{lead.website.replace(/^https?:\/\//, "")}</span>
+                </a>
+              )}
+            </div>
+
+            {showMetaCols && (lead.category || lead.location) && (
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {lead.category && (
+                  <Badge variant="secondary" className="text-[11px] bg-indigo-500/15 text-indigo-300 border-0">
+                    {lead.category}
+                  </Badge>
+                )}
+                {lead.location && (
+                  <Badge variant="outline" className="text-[11px] border-white/[0.1] text-muted-foreground">
+                    {lead.location}
+                  </Badge>
+                )}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {/* Desktop Table View */}
+      <div className="hidden md:block overflow-x-auto">
       <Table>
         <TableHeader>
           <TableRow className="bg-white/[0.025] hover:bg-white/[0.025] border-white/[0.06]">
@@ -395,6 +463,7 @@ const ExportPage = () => {
         </TableBody>
       </Table>
     </div>
+    </>
   );
 
   if (isLoading) return <div className="p-6 text-sm text-muted-foreground">Loading...</div>;
@@ -413,7 +482,7 @@ const ExportPage = () => {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 w-full md:w-auto">
           <Button
             variant="outline"
             size="sm"
@@ -424,10 +493,10 @@ const ExportPage = () => {
                 true
               )
             }
-            className="h-9 gap-1.5 border-white/[0.1] bg-white/[0.03] hover:bg-white/[0.08]"
+            className="h-9 gap-1.5 border-white/[0.1] bg-white/[0.03] hover:bg-white/[0.08] w-full sm:w-auto"
           >
-            <Mail className="h-3.5 w-3.5" />
-            Emails Only CSV
+            <Mail className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">Emails CSV</span>
           </Button>
           <Button
             size="sm"
@@ -437,10 +506,10 @@ const ExportPage = () => {
                 `leads_${new Date().toISOString().split("T")[0]}.csv`
               )
             }
-            className="h-9 hero-gradient text-white border-0 glow-effect hover:opacity-95 gap-1.5"
+            className="h-9 hero-gradient text-white border-0 glow-effect hover:opacity-95 gap-1.5 w-full sm:w-auto"
           >
-            <Download className="h-3.5 w-3.5" />
-            Export Filtered ({filteredLeads.length})
+            <Download className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">Export ({filteredLeads.length})</span>
           </Button>
         </div>
       </div>
@@ -449,42 +518,42 @@ const ExportPage = () => {
       <div className="saas-card p-4 sm:p-5 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           {/* Group Mode Segmented Control */}
-          <div className="inline-flex items-center rounded-xl border border-white/[0.08] bg-white/[0.03] p-1 self-start">
+          <div className="grid grid-cols-3 sm:inline-flex items-center rounded-xl border border-white/[0.08] bg-white/[0.03] p-1 w-full sm:w-auto">
             <button
               type="button"
               onClick={() => setGroupMode("date")}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+              className={`flex items-center justify-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-medium transition-all ${
                 groupMode === "date"
                   ? "bg-primary/20 text-white border border-primary/30 shadow-sm"
                   : "text-muted-foreground hover:text-white"
               }`}
             >
-              <Calendar className="h-3.5 w-3.5" />
-              Date-wise
+              <Calendar className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">Date-wise</span>
             </button>
             <button
               type="button"
               onClick={() => setGroupMode("search")}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+              className={`flex items-center justify-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-medium transition-all ${
                 groupMode === "search"
                   ? "bg-primary/20 text-white border border-primary/30 shadow-sm"
                   : "text-muted-foreground hover:text-white"
               }`}
             >
-              <Layers className="h-3.5 w-3.5" />
-              Search-wise
+              <Layers className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">Search-wise</span>
             </button>
             <button
               type="button"
               onClick={() => setGroupMode("all")}
-              className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+              className={`flex items-center justify-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-medium transition-all ${
                 groupMode === "all"
                   ? "bg-primary/20 text-white border border-primary/30 shadow-sm"
                   : "text-muted-foreground hover:text-white"
               }`}
             >
-              <List className="h-3.5 w-3.5" />
-              All Leads
+              <List className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">All Leads</span>
             </button>
           </div>
 
@@ -591,31 +660,33 @@ const ExportPage = () => {
         </div>
 
         {/* Custom Date Range Row */}
-        <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-white/[0.06] text-xs">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3 pt-2 border-t border-white/[0.06] text-xs">
           <span className="text-muted-foreground font-medium">Custom Date Range:</span>
-          <div className="flex items-center gap-2">
-            <span className="text-muted-foreground">From</span>
-            <Input
-              type="date"
-              value={dateFrom}
-              onChange={(e) => {
-                setDateFrom(e.target.value);
-                setDatePreset("all");
-              }}
-              className="h-8 w-36 text-xs bg-white/[0.03] border-white/[0.08]"
-            />
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-muted-foreground">To</span>
-            <Input
-              type="date"
-              value={dateTo}
-              onChange={(e) => {
-                setDateTo(e.target.value);
-                setDatePreset("all");
-              }}
-              className="h-8 w-36 text-xs bg-white/[0.03] border-white/[0.08]"
-            />
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2.5 w-full sm:w-auto">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="text-muted-foreground shrink-0">From</span>
+              <Input
+                type="date"
+                value={dateFrom}
+                onChange={(e) => {
+                  setDateFrom(e.target.value);
+                  setDatePreset("all");
+                }}
+                className="h-8 w-full sm:w-36 text-xs bg-white/[0.03] border-white/[0.08]"
+              />
+            </div>
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="text-muted-foreground shrink-0">To</span>
+              <Input
+                type="date"
+                value={dateTo}
+                onChange={(e) => {
+                  setDateTo(e.target.value);
+                  setDatePreset("all");
+                }}
+                className="h-8 w-full sm:w-36 text-xs bg-white/[0.03] border-white/[0.08]"
+              />
+            </div>
           </div>
         </div>
       </div>

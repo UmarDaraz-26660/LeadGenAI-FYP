@@ -56,11 +56,11 @@ const Dashboard = () => {
 
   return (
     <SidebarProvider>
-      <div className="min-h-screen flex w-full bg-background">
+      <div className="min-h-screen flex w-full bg-background overflow-x-clip">
         <AppSidebar />
 
         <SidebarInset className="flex flex-col flex-1 min-w-0 bg-transparent">
-          <header className="sticky top-0 z-30 h-16 border-b border-white/[0.07] bg-background/75 backdrop-blur-xl px-4 sm:px-6 flex items-center justify-between gap-4">
+          <header className="sticky top-0 z-30 h-14 sm:h-16 border-b border-white/[0.07] bg-background/80 backdrop-blur-xl px-3 sm:px-6 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <SidebarTrigger className="h-9 w-9 rounded-lg border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] shrink-0" />
               <div className="min-w-0">
@@ -100,7 +100,7 @@ const Dashboard = () => {
             </div>
           </header>
 
-          <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto animate-fade-in">
+          <main className="flex-1 min-w-0 p-3.5 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto animate-fade-in">
             <Outlet />
           </main>
         </SidebarInset>

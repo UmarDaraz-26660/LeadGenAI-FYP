@@ -211,11 +211,11 @@ const DashboardHome = () => {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5">
             <Button
               asChild
               variant="outline"
-              className="border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.08] gap-2"
+              className="w-full sm:w-auto border-white/[0.1] bg-white/[0.04] hover:bg-white/[0.08] gap-2"
             >
               <Link to="/dashboard/sequences">
                 <Send className="h-4 w-4" />
@@ -224,7 +224,7 @@ const DashboardHome = () => {
             </Button>
             <Button
               asChild
-              className="hero-gradient text-white border-0 glow-effect hover:opacity-95 gap-2"
+              className="w-full sm:w-auto hero-gradient text-white border-0 glow-effect hover:opacity-95 gap-2"
             >
               <Link to="/dashboard/scraper">
                 <Search className="h-4 w-4" />
@@ -265,7 +265,7 @@ const DashboardHome = () => {
 
       {/* Chart + Quick Actions */}
       <div className="grid gap-6 lg:grid-cols-7">
-        <Card className="saas-card lg:col-span-4">
+        <Card className="saas-card lg:col-span-4 min-w-0">
           <CardHeader>
             <CardTitle className="text-base font-bold text-white">Workspace Activity Overview</CardTitle>
             <CardDescription>Total actions recorded across your tools</CardDescription>
@@ -358,7 +358,7 @@ const DashboardHome = () => {
               {activities.map((a, i) => {
                 const { Icon, cls } = getActivityIcon(a.type);
                 return (
-                  <div key={i} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
+                  <div key={i} className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-4 py-3 first:pt-0 last:pb-0">
                     <div className="flex items-center gap-3 min-w-0">
                       <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${cls}`}>
                         <Icon className="h-4 w-4" />
@@ -368,7 +368,7 @@ const DashboardHome = () => {
                         <div className="text-xs text-muted-foreground capitalize">{a.type}</div>
                       </div>
                     </div>
-                    <div className="text-xs text-muted-foreground whitespace-nowrap shrink-0">
+                    <div className="text-[11px] sm:text-xs text-muted-foreground pl-11 sm:pl-0 whitespace-nowrap shrink-0">
                       {new Date(a.created_at).toLocaleString()}
                     </div>
                   </div>

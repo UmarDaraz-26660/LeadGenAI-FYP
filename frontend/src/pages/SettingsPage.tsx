@@ -217,12 +217,12 @@ export default function SettingsPage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5 pt-3 border-t border-border/60">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-3 border-t border-border/60">
               {editMode && (
                 <Button
                   type="submit"
                   disabled={saving}
-                  className="hero-gradient text-white border-0 shadow-sm hover:opacity-95 gap-2"
+                  className="w-full sm:w-auto hero-gradient text-white border-0 shadow-sm hover:opacity-95 gap-2"
                 >
                   <Save className="h-4 w-4" />
                   {saving ? "Saving..." : loaded ? "Update SMTP" : "Save SMTP"}
@@ -234,7 +234,7 @@ export default function SettingsPage() {
                   type="button"
                   variant="outline"
                   onClick={() => setEditMode(!editMode)}
-                  className="gap-2"
+                  className="w-full sm:w-auto gap-2"
                 >
                   <Pencil className="h-3.5 w-3.5" />
                   {editMode ? "Cancel" : "Edit Settings"}

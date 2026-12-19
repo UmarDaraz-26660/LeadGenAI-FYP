@@ -93,7 +93,7 @@ const HashtagGenerator = () => {
             />
             <Button
               type="submit"
-              className="hero-gradient text-white border-0 shadow-sm hover:opacity-95 gap-2 sm:w-44"
+              className="w-full sm:w-44 hero-gradient text-white border-0 shadow-sm hover:opacity-95 gap-2"
               disabled={loading}
             >
               {loading ? (
@@ -112,7 +112,7 @@ const HashtagGenerator = () => {
 
           {hashtags.length > 0 && (
             <div className="rounded-xl border border-border/70 bg-muted/30 p-5 space-y-4">
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <h3 className="text-sm font-bold">Trending Hashtags ({hashtags.length})</h3>
                   {source && (

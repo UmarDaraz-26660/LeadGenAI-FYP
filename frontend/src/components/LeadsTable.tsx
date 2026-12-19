@@ -102,7 +102,7 @@ const LeadsTable = ({ leads }: LeadsTableProps) => {
           </Badge>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
           <div className="relative flex-1 sm:w-56">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
             <Input
@@ -112,14 +112,54 @@ const LeadsTable = ({ leads }: LeadsTableProps) => {
               className="pl-8 h-9 text-sm"
             />
           </div>
-          <Button onClick={handleExportCSV} variant="outline" size="sm" className="h-9 gap-1.5 shrink-0">
+          <Button onClick={handleExportCSV} variant="outline" size="sm" className="h-9 gap-1.5 shrink-0 w-full sm:w-auto">
             <Download className="h-3.5 w-3.5" />
             Export CSV
           </Button>
         </div>
       </div>
 
-      <div className="overflow-x-auto">
+      {/* Mobile Card List */}
+      <div className="md:hidden divide-y divide-white/[0.06]">
+        {filtered.map((lead, idx) => (
+          <div key={lead.id ?? idx} className="p-4 space-y-2.5">
+            <div className="font-semibold text-sm text-white">{lead.companyName || "—"}</div>
+            <div className="space-y-1.5 text-xs">
+              {lead.email ? (
+                <a
+                  href={`mailto:${lead.email}`}
+                  className="flex items-center gap-2 text-indigo-400 hover:underline break-all"
+                >
+                  <Mail className="h-3.5 w-3.5 shrink-0" />
+                  <span>{lead.email}</span>
+                </a>
+              ) : (
+                <div className="text-muted-foreground">No email found</div>
+              )}
+              {lead.phone && lead.phone !== "N/A" && (
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <Phone className="h-3.5 w-3.5 shrink-0" />
+                  <span>{lead.phone}</span>
+                </div>
+              )}
+              {lead.website && (
+                <a
+                  href={lead.website.startsWith("http") ? lead.website : `https://${lead.website}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center gap-2 text-muted-foreground hover:text-indigo-300 truncate"
+                >
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{lead.website.replace(/^https?:\/\//, "")}</span>
+                </a>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Desktop Table */}
+      <div className="hidden md:block overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/40 hover:bg-muted/40">

@@ -109,37 +109,37 @@ const Index = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-background text-foreground overflow-x-clip">
       <Navbar />
 
       {/* Hero Section */}
       <section className="relative overflow-hidden border-b border-white/[0.06] bg-grid-pattern">
-        <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 h-[420px] w-[720px] rounded-full hero-gradient opacity-20 blur-[120px] animate-pulse-slow" />
-        <div className="pointer-events-none absolute bottom-0 right-0 h-80 w-80 rounded-full bg-cyan-500/10 blur-[100px]" />
+        <div className="pointer-events-none absolute -top-32 left-1/2 -translate-x-1/2 h-[320px] sm:h-[420px] w-[90vw] max-w-[720px] rounded-full hero-gradient opacity-20 blur-[120px] animate-pulse-slow" />
+        <div className="pointer-events-none absolute bottom-0 right-0 h-64 w-64 sm:h-80 sm:w-80 rounded-full bg-cyan-500/10 blur-[100px]" />
 
-        <div className="container mx-auto px-4 sm:px-6 py-20 md:py-28 relative z-10">
-          <div className="grid lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-7 space-y-7 animate-slide-up">
-              <div className="inline-flex items-center gap-2 rounded-full border border-indigo-400/25 bg-indigo-500/10 px-4 py-1.5 text-xs sm:text-sm font-medium text-indigo-300 shadow-[0_0_24px_-6px_rgba(99,102,241,0.6)]">
-                <Sparkles className="h-3.5 w-3.5" />
+        <div className="container mx-auto px-4 sm:px-6 py-14 sm:py-20 md:py-28 relative z-10">
+          <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <div className="lg:col-span-7 space-y-6 sm:space-y-7 animate-slide-up">
+              <div className="inline-flex items-center gap-2 rounded-full border border-indigo-400/25 bg-indigo-500/10 px-3.5 sm:px-4 py-1.5 text-xs sm:text-sm font-medium text-indigo-300 shadow-[0_0_24px_-6px_rgba(99,102,241,0.6)]">
+                <Sparkles className="h-3.5 w-3.5 shrink-0" />
                 <span>AI-Powered B2B Lead Generation &amp; Outreach</span>
               </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.06] text-white">
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08] text-white">
                 Find, Verify &amp; Convert Leads{" "}
                 <span className="text-gradient">Effortlessly</span>
               </h1>
 
-              <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl leading-relaxed">
+              <p className="text-base sm:text-xl text-muted-foreground max-w-2xl leading-relaxed">
                 Scrape targeted Google Maps businesses, validate emails in bulk, and run automated
                 SMTP outreach campaigns — all from one sleek dark workspace.
               </p>
 
-              <div className="flex flex-wrap items-center gap-3.5 pt-2">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
                 <Button
                   size="lg"
                   onClick={handleGetStarted}
-                  className="hero-gradient text-white border-0 h-12 px-7 text-base font-semibold glow-effect hover:opacity-95 transition-all gap-2 rounded-xl"
+                  className="w-full sm:w-auto hero-gradient text-white border-0 h-12 px-7 text-base font-semibold glow-effect hover:opacity-95 transition-all gap-2 rounded-xl"
                 >
                   {isAuthenticated ? "Open Dashboard" : "Get Started Free"}
                   <ArrowRight className="h-4 w-4" />
@@ -148,24 +148,24 @@ const Index = () => {
                   size="lg"
                   variant="outline"
                   asChild
-                  className="h-12 px-7 text-base font-medium border-white/[0.1] bg-white/[0.03] hover:bg-white/[0.08] rounded-xl"
+                  className="w-full sm:w-auto h-12 px-7 text-base font-medium border-white/[0.1] bg-white/[0.03] hover:bg-white/[0.08] rounded-xl"
                 >
                   <a href="#how-it-works">See How It Works</a>
                 </Button>
               </div>
 
-              <div className="grid grid-cols-3 gap-6 pt-8 border-t border-white/[0.08] max-w-lg">
+              <div className="grid grid-cols-3 gap-3 sm:gap-6 pt-6 sm:pt-8 border-t border-white/[0.08] max-w-lg">
                 <div>
-                  <div className="text-2xl sm:text-3xl font-extrabold text-gradient">10K+</div>
-                  <div className="text-xs sm:text-sm text-muted-foreground mt-0.5">Active Users</div>
+                  <div className="text-xl sm:text-3xl font-extrabold text-gradient">10K+</div>
+                  <div className="text-[11px] sm:text-sm text-muted-foreground mt-0.5">Active Users</div>
                 </div>
                 <div>
-                  <div className="text-2xl sm:text-3xl font-extrabold text-gradient">1M+</div>
-                  <div className="text-xs sm:text-sm text-muted-foreground mt-0.5">Leads Scraped</div>
+                  <div className="text-xl sm:text-3xl font-extrabold text-gradient">1M+</div>
+                  <div className="text-[11px] sm:text-sm text-muted-foreground mt-0.5">Leads Scraped</div>
                 </div>
                 <div>
-                  <div className="text-2xl sm:text-3xl font-extrabold text-gradient">98%</div>
-                  <div className="text-xs sm:text-sm text-muted-foreground mt-0.5">MX Accuracy</div>
+                  <div className="text-xl sm:text-3xl font-extrabold text-gradient">98%</div>
+                  <div className="text-[11px] sm:text-sm text-muted-foreground mt-0.5">MX Accuracy</div>
                 </div>
               </div>
             </div>
@@ -192,7 +192,7 @@ const Index = () => {
       </section>
 
       {/* Features Section */}
-      <section id="features" className="py-24 border-b border-white/[0.06] relative">
+      <section id="features" className="py-16 sm:py-24 border-b border-white/[0.06] relative">
         <div className="container mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto mb-16">
             <span className="inline-block rounded-full border border-indigo-400/25 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-indigo-300 mb-4">
@@ -231,7 +231,7 @@ const Index = () => {
       </section>
 
       {/* How It Works */}
-      <section id="how-it-works" className="py-24">
+      <section id="how-it-works" className="py-16 sm:py-24">
         <div className="container mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto mb-16">
             <span className="inline-block rounded-full border border-purple-400/25 bg-purple-500/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-purple-300 mb-4">
@@ -262,7 +262,7 @@ const Index = () => {
       </section>
 
       {/* Pricing Section */}
-      <section id="pricing" className="py-24 border-y border-white/[0.06] bg-white/[0.015]">
+      <section id="pricing" className="py-16 sm:py-24 border-y border-white/[0.06] bg-white/[0.015]">
         <div className="container mx-auto px-4 sm:px-6">
           <div className="text-center max-w-2xl mx-auto mb-16">
             <span className="inline-block rounded-full border border-indigo-400/25 bg-indigo-500/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-indigo-300 mb-4">
@@ -343,9 +343,9 @@ const Index = () => {
       </section>
 
       {/* CTA Section */}
-      <section className="py-24">
+      <section className="py-16 sm:py-24">
         <div className="container mx-auto px-4 sm:px-6">
-          <div className="relative rounded-3xl border border-indigo-400/25 bg-gradient-to-br from-indigo-600/30 via-purple-600/25 to-cyan-600/20 backdrop-blur-xl text-white overflow-hidden shadow-[0_20px_70px_-20px_rgba(99,102,241,0.45)] px-6 py-16 sm:py-20 text-center">
+          <div className="relative rounded-2xl sm:rounded-3xl border border-indigo-400/25 bg-gradient-to-br from-indigo-600/30 via-purple-600/25 to-cyan-600/20 backdrop-blur-xl text-white overflow-hidden shadow-[0_20px_70px_-20px_rgba(99,102,241,0.45)] px-5 sm:px-8 py-12 sm:py-20 text-center">
             <div className="pointer-events-none absolute -top-24 -right-24 w-80 h-80 hero-gradient opacity-25 rounded-full blur-3xl" />
             <div className="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 bg-cyan-500/20 rounded-full blur-3xl" />
             <div className="relative z-10 max-w-2xl mx-auto space-y-6">

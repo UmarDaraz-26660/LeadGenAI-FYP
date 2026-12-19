@@ -55,7 +55,7 @@ const navGroups = [
 ];
 
 export function AppSidebar() {
-  const { state } = useSidebar();
+  const { state, setOpenMobile } = useSidebar();
   const collapsed = state === "collapsed";
   const { user, logout } = useAuth0();
 
@@ -109,6 +109,7 @@ export function AppSidebar() {
                       <NavLink
                         to={item.url}
                         end={item.end}
+                        onClick={() => setOpenMobile(false)}
                         className={(props) =>
                           `flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm ${getNavCls(props)}`
                         }

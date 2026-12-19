@@ -263,14 +263,14 @@ export default function EmailSequencePage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-2 border-t border-border/60">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-border/60">
               <span className="text-xs text-muted-foreground">
                 Recipients loaded: <strong className="text-foreground">{emails.length}</strong>
               </span>
               <Button
                 type="submit"
                 disabled={loading}
-                className="hero-gradient text-white border-0 shadow-sm hover:opacity-95 gap-2 px-6"
+                className="w-full sm:w-auto hero-gradient text-white border-0 shadow-sm hover:opacity-95 gap-2 px-6"
               >
                 {loading ? (
                   <>
@@ -294,7 +294,7 @@ export default function EmailSequencePage() {
           <CardHeader>
             <CardTitle className="text-base font-bold">Delivery Report</CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-3 gap-4">
+          <CardContent className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
             <div className="rounded-xl border border-border/70 bg-muted/30 p-4">
               <div className="text-xs text-muted-foreground">Total</div>
               <div className="text-2xl font-extrabold mt-1">{report.total}</div>
