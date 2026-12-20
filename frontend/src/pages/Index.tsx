@@ -314,9 +314,17 @@ const Index = () => {
               <CardHeader>
                 <CardTitle className="text-xl text-white">Professional</CardTitle>
                 <CardDescription>For teams scaling outbound growth</CardDescription>
-                <div className="pt-4 flex items-baseline gap-1">
-                  <span className="text-4xl font-extrabold text-white">$50</span>
-                  <span className="text-sm text-muted-foreground">/month</span>
+                <div className="pt-4 space-y-1.5">
+                  <div className="flex items-baseline gap-2.5">
+                    <span className="text-2xl font-bold text-muted-foreground/70 line-through decoration-rose-400/80 decoration-2">
+                      $50
+                    </span>
+                    <span className="text-4xl font-extrabold text-gradient">Free</span>
+                    <span className="text-sm text-muted-foreground">/month</span>
+                  </div>
+                  <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+                    Free for a limited time
+                  </div>
                 </div>
               </CardHeader>
               <CardContent className="space-y-6 flex-1 flex flex-col justify-between">
@@ -334,7 +342,7 @@ const Index = () => {
                   className="w-full h-11 hero-gradient text-white border-0 font-semibold glow-effect hover:opacity-95"
                   onClick={handleGetStarted}
                 >
-                  Get Professional
+                  Claim Free Access
                 </Button>
               </CardContent>
             </Card>

@@ -1,109 +1,3 @@
-// import express from "express";
-// import googleTrends from "google-trends-api";
-
-// const router = express.Router();
-
-// // router.post("/", async (req, res) => {
-// //   const { title } = req.body;
-
-// //   if (!title) {
-// //     return res.status(400).json({ message: "Title is required" });
-// //   }
-
-// //   try {
-// //     const results = await googleTrends.relatedQueries({
-// //       keyword: title,
-// //       geo: "US",
-// //     });
-
-// //     const parsed = JSON.parse(results);
-
-// //     const hashtags =
-// //       parsed.default?.rankedList?.[0]?.rankedKeyword
-// //         ?.slice(0, 15)
-// //         .map((item) => `#${item.query.replace(/\s+/g, "")}`) || [];
-
-// //     res.json({
-// //       title,
-// //       hashtags,
-// //     });
-// //   } catch (error) {
-// //     console.error("Google Trends Error:", error);
-// //     res.status(500).json({ message: "Failed to fetch hashtags" });
-// //   }
-// // });
-// router.post("/", async (req, res) => {
-//   const { title } = req.body;
-
-//   if (!title) {
-//     return res.status(400).json({ message: "Title is required" });
-//   }
-
-//   try {
-//     const results = await googleTrends.relatedQueries({
-//       keyword: title,
-//       geo: "US",
-//       hl: "en-US",
-//       timezone: 300,
-//     });
-
-//     // ✅ SAFETY CHECK
-//     if (typeof results !== "string" || results.startsWith("<")) {
-//       throw new Error("Google returned HTML instead of JSON");
-//     }
-
-//     const parsed = JSON.parse(results);
-
-//     const keywords =
-//       parsed?.default?.rankedList?.[0]?.rankedKeyword || [];
-
-//     if (!keywords.length) {
-//       throw new Error("No Google Trends data");
-//     }
-
-//     const hashtags = keywords.slice(0, 15).map(
-//       (item) => `#${item.query.replace(/\s+/g, "")}`
-//     );
-
-//     return res.json({
-//       title,
-//       hashtags,
-//       source: "google-trends",
-//     });
-//   } catch (error) {
-//     console.warn("TRENDS BLOCKED → FALLBACK USED");
-
-//     // ✅ SMART FALLBACK (SEO-style)
-//     const base = title
-//       .toLowerCase()
-//       .split(" ")
-//       .filter((w) => w.length > 3);
-
-//     const fallback = [
-//       ...base.map((w) => `#${w}`),
-//       "#youtubeautomation",
-//       "#contentcreator",
-//       "#digitalmarketing",
-//       "#seo",
-//       "#viral",
-//     ];
-
-//     return res.json({
-//       title,
-//       hashtags: fallback.slice(0, 15),
-//       source: "fallback",
-//     });
-//   }
-// });
-
-
-
-
-// export default router;
-
-
-// with database
-
 import express from "express";
 import googleTrends from "google-trends-api";
 import pool from "../db.js";
@@ -111,9 +5,9 @@ import pool from "../db.js";
 const router = express.Router();
 
 router.post("/", async (req, res) => {
-  const { title, email } = req.body;
+  const { title, email } = req.body || {};
 
-  if (!title || !email) {
+  if (!title?.trim() || !email) {
     return res.status(400).json({
       message: "Title and email are required",
     });
@@ -124,67 +18,68 @@ router.post("/", async (req, res) => {
 
   try {
     const results = await googleTrends.relatedQueries({
-      keyword: title,
+      keyword: title.trim(),
       geo: "US",
       hl: "en-US",
       timezone: 300,
     });
 
-    // 🛡 Safety check
     if (typeof results !== "string" || results.startsWith("<")) {
       throw new Error("Google returned HTML instead of JSON");
     }
 
     const parsed = JSON.parse(results);
-
-    const keywords =
-      parsed?.default?.rankedList?.[0]?.rankedKeyword || [];
+    const keywords = parsed?.default?.rankedList?.[0]?.rankedKeyword || [];
 
     if (!keywords.length) {
       throw new Error("No Google Trends data");
     }
 
-    hashtags = keywords.slice(0, 15).map(
-      (item) => `#${item.query.replace(/\s+/g, "")}`
-    );
-  } catch (error) {
-    console.warn("⚠️ TRENDS BLOCKED → USING FALLBACK");
-
+    hashtags = keywords
+      .slice(0, 15)
+      .map((item) => `#${item.query.replace(/[^a-zA-Z0-9]/g, "")}`)
+      .filter((tag) => tag.length > 1);
+  } catch {
+    console.warn("⚠️ Google Trends unavailable → using keyword fallback");
     source = "fallback";
 
     const base = title
       .toLowerCase()
-      .split(" ")
-      .filter((w) => w.length > 3);
+      .replace(/[^a-z0-9\s]/g, "")
+      .split(/\s+/)
+      .filter((w) => w.length > 2);
 
     hashtags = [
-      ...base.map((w) => `#${w}`),
-      "#youtubeautomation",
-      "#contentcreator",
-      "#digitalmarketing",
-      "#seo",
-      "#viral",
+      ...new Set([
+        ...base.map((w) => `#${w}`),
+        "#leadgeneration",
+        "#b2bmarketing",
+        "#digitalmarketing",
+        "#growthhacking",
+        "#seo",
+        "#outreach",
+        "#saas",
+      ]),
     ].slice(0, 15);
   }
 
   try {
-    // ✅ SAVE TO DATABASE
     const result = await pool.query(
       `INSERT INTO hashtag_search_logs (email, title, hashtags, source)
        VALUES ($1, $2, $3, $4)
        RETURNING *`,
-      [email, title, hashtags, source]
+      [email, title.trim(), hashtags, source]
     );
 
     return res.json({
       success: true,
-      title,
+      title: title.trim(),
       hashtags,
       source,
       log: result.rows[0],
     });
   } catch (dbError) {
-    console.error("❌ DB INSERT ERROR:", dbError);
+    console.error("❌ DB INSERT ERROR:", dbError.message);
     return res.status(500).json({
       message: "Failed to save hashtag search",
     });
