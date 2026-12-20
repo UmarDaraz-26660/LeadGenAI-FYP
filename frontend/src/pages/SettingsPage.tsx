@@ -174,7 +174,7 @@ export default function SettingsPage() {
   if (!isAuthenticated) return <div className="p-6 text-sm text-muted-foreground">Please login first.</div>;
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="w-full space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Settings</h1>

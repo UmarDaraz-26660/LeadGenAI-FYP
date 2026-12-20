@@ -145,7 +145,7 @@ export default function EmailSequencePage() {
 
   if (isLoading || checkingSMTP) {
     return (
-      <div className="max-w-4xl space-y-6">
+      <div className="w-full space-y-6">
         <Skeleton className="h-8 w-52" />
         <Skeleton className="h-80 w-full rounded-xl" />
       </div>
@@ -157,7 +157,7 @@ export default function EmailSequencePage() {
   }
 
   return (
-    <div className="max-w-4xl space-y-6">
+    <div className="w-full space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Email Sequences</h1>
