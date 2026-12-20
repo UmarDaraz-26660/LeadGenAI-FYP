@@ -13,6 +13,7 @@ import {
 
 import { NavLink, Link } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
+import { useUserProfile } from "@/hooks/useUserProfile";
 
 import {
   Sidebar,
@@ -58,8 +59,9 @@ export function AppSidebar() {
   const { state, setOpenMobile } = useSidebar();
   const collapsed = state === "collapsed";
   const { user, logout } = useAuth0();
+  const { displayName } = useUserProfile();
 
-  const initials = (user?.name || user?.email || "U")
+  const initials = (displayName || user?.email || "U")
     .split(" ")
     .map((n) => n[0])
     .join("")
@@ -142,7 +144,7 @@ export function AppSidebar() {
             )}
             <div className="min-w-0 flex-1">
               <p className="text-xs font-medium text-white truncate">
-                {user.name || user.nickname || "Account"}
+                {displayName}
               </p>
               <p className="text-[11px] text-sidebar-foreground/50 truncate">
                 {user.email}

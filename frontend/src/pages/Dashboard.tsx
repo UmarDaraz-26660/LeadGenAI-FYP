@@ -3,6 +3,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { Outlet, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
+import { useUserProfile } from "@/hooks/useUserProfile";
 
 const PAGE_TITLES: Record<string, { title: string; subtitle: string }> = {
   "/dashboard": {
@@ -42,6 +43,7 @@ const PAGE_TITLES: Record<string, { title: string; subtitle: string }> = {
 const Dashboard = () => {
   const location = useLocation();
   const { user } = useAuth0();
+  const { displayName } = useUserProfile();
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -93,7 +95,7 @@ const Dashboard = () => {
                     </div>
                   )}
                   <span className="hidden md:inline text-xs font-medium text-white/90 max-w-[140px] truncate">
-                    {user.given_name || user.name || user.email}
+                    {displayName}
                   </span>
                 </div>
               )}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
+import { useUserProfile } from "@/hooks/useUserProfile";
 import {
   Card,
   CardContent,
@@ -38,6 +39,7 @@ const API = `${import.meta.env.VITE_BACKEND_URL || "http://localhost:5000"}/api`
 
 const DashboardHome = () => {
   const { user, isAuthenticated } = useAuth0();
+  const { displayName } = useUserProfile();
 
   const [stats, setStats] = useState<any>(null);
   const [activities, setActivities] = useState<any[]>([]);
@@ -85,7 +87,7 @@ const DashboardHome = () => {
     fetchDashboard();
   }, [user, isAuthenticated]);
 
-  const firstName = user?.given_name || user?.name?.split(" ")[0] || "there";
+  const welcomeName = displayName || "there";
 
   if (loading) {
     return (
@@ -204,7 +206,7 @@ const DashboardHome = () => {
               AI Outreach Command Center
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-              Welcome back, <span className="text-gradient">{firstName}</span>
+              Welcome back, <span className="text-gradient">{welcomeName}</span>
             </h1>
             <p className="text-sm text-muted-foreground mt-1">
               Track scraped leads, email deliverability, and active campaigns at a glance.

@@ -6,13 +6,18 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { Server, KeyRound, Save, Pencil, CheckCircle2 } from "lucide-react";
+import { notifyProfileUpdated, useUserProfile } from "@/hooks/useUserProfile";
+import { Server, KeyRound, Save, Pencil, CheckCircle2, User } from "lucide-react";
 
 const API = "http://localhost:5000/api";
 
 export default function SettingsPage() {
   const { user, isAuthenticated, isLoading } = useAuth0();
   const { toast } = useToast();
+  const { displayName, savedName } = useUserProfile();
+
+  const [profileName, setProfileName] = useState("");
+  const [savingProfile, setSavingProfile] = useState(false);
 
   const [smtpHost, setSmtpHost] = useState("");
   const [smtpPort, setSmtpPort] = useState(587);
@@ -24,6 +29,64 @@ export default function SettingsPage() {
   const [saving, setSaving] = useState(false);
 
   const userEmail = user?.email || "";
+
+  useEffect(() => {
+    if (savedName) {
+      setProfileName(savedName);
+    } else if (displayName && displayName !== "there") {
+      setProfileName(displayName);
+    }
+  }, [savedName, displayName]);
+
+  const saveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!userEmail || !profileName.trim()) {
+      toast({
+        title: "Name required",
+        description: "Please enter your display name.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setSavingProfile(true);
+    try {
+      const res = await fetch(`${API}/users/profile`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: userEmail,
+          name: profileName.trim(),
+        }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        toast({
+          title: "Failed to save name",
+          description: err.error || "Could not update profile.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      notifyProfileUpdated(userEmail, profileName.trim());
+      toast({
+        title: "Profile updated",
+        description: `Your display name is now "${profileName.trim()}".`,
+      });
+    } catch (err) {
+      console.error(err);
+      // Even if backend is offline, cache locally so UI reflects immediately
+      notifyProfileUpdated(userEmail, profileName.trim());
+      toast({
+        title: "Saved locally",
+        description: "Backend unreachable, but your name was updated locally.",
+      });
+    } finally {
+      setSavingProfile(false);
+    }
+  };
 
   useEffect(() => {
     if (!userEmail) return;
@@ -130,6 +193,50 @@ export default function SettingsPage() {
           </Badge>
         )}
       </div>
+
+      {/* Profile Display Name Card */}
+      <Card className="saas-card">
+        <CardHeader>
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center">
+              <User className="h-4 w-4" />
+            </div>
+            <div>
+              <CardTitle className="text-base font-bold text-white">Profile Settings</CardTitle>
+              <CardDescription className="text-xs">
+                Set the name shown on your dashboard and sidebar
+              </CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+
+        <CardContent>
+          <form onSubmit={saveProfile} className="flex flex-col sm:flex-row gap-3">
+            <div className="flex-1 space-y-1.5">
+              <Label htmlFor="displayName" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Display Name
+              </Label>
+              <Input
+                id="displayName"
+                placeholder="e.g. Umar Daraz"
+                value={profileName}
+                onChange={(e) => setProfileName(e.target.value)}
+                required
+              />
+            </div>
+            <div className="sm:self-end">
+              <Button
+                type="submit"
+                disabled={savingProfile}
+                className="w-full sm:w-auto hero-gradient text-white border-0 shadow-sm hover:opacity-95 gap-2 h-10 px-5"
+              >
+                <Save className="h-4 w-4" />
+                {savingProfile ? "Saving..." : "Save Name"}
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
 
       <Card className="saas-card">
         <CardHeader>
