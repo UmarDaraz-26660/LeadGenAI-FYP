@@ -30,9 +30,9 @@ const PAGE_TITLES: Record<string, { title: string; subtitle: string }> = {
     title: "Hashtag Generator",
     subtitle: "Discover trending hashtags powered by Google Trends",
   },
-  "/dashboard/export": {
-    title: "Export Data",
-    subtitle: "Download your scraped leads in CSV format",
+  "/dashboard/reports": {
+    title: "Reports",
+    subtitle: "Full activity reports & CSV exports across leads, campaigns, validations, and hashtags",
   },
   "/dashboard/settings": {
     title: "Settings",

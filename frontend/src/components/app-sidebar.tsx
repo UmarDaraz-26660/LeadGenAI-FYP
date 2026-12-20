@@ -3,7 +3,7 @@ import {
   Search,
   Send,
   ShieldCheck,
-  FileDown,
+  FileBarChart2,
   Settings,
   LogOut,
   Hash,
@@ -49,7 +49,7 @@ const navGroups = [
   {
     label: "Workspace",
     items: [
-      { title: "Export Data", url: "/dashboard/export", icon: FileDown },
+      { title: "Reports", url: "/dashboard/reports", icon: FileBarChart2 },
       { title: "Settings", url: "/dashboard/settings", icon: Settings },
     ],
   },

@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 
 
 import PrivateRoute from "./auth/PrivateRoute";
@@ -14,7 +14,7 @@ import Dashboard from "./pages/Dashboard";
 import DashboardHome from "./pages/DashboardHome";
 import LeadScraperPage from "./pages/LeadScraperPage";
 import EmailSequencesPage from "./pages/EmailSequencesPage";
-import ExportPage from "./pages/ExportPage";
+import ReportsPage from "./pages/ReportsPage";
 import SettingsPage from "./pages/SettingsPage";
 import EmailValidator from "@/pages/EmailValidator";
 
@@ -52,7 +52,8 @@ const App = () => (
           <Route index element={<DashboardHome />} />
           <Route path="scraper" element={<LeadScraperPage />} />
           <Route path="sequences" element={<EmailSequencesPage />} />
-          <Route path="export" element={<ExportPage />} />
+          <Route path="reports" element={<ReportsPage />} />
+          <Route path="export" element={<Navigate to="/dashboard/reports" replace />} />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="/dashboard/EmailValidator" element={<EmailValidator />} />
           <Route path="/dashboard/hashtags" element={<HashtagGenerator />} />

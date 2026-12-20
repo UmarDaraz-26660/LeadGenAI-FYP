@@ -18,7 +18,7 @@ import {
   ShieldCheck,
   Hash,
   Search,
-  FileDown,
+  FileBarChart2,
   ArrowUpRight,
   Clock,
   Sparkles,
@@ -171,10 +171,10 @@ const DashboardHome = () => {
       accent: "text-indigo-400 bg-indigo-500/15",
     },
     {
-      title: "Export Leads CSV",
-      desc: "Download your collected leads list",
-      to: "/dashboard/export",
-      icon: FileDown,
+      title: "View Activity Reports",
+      desc: "Inspect & export leads, campaigns, and logs",
+      to: "/dashboard/reports",
+      icon: FileBarChart2,
       accent: "text-purple-400 bg-purple-500/15",
     },
   ];
