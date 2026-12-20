@@ -20,7 +20,7 @@ import {
   FileText,
 } from "lucide-react";
 
-const API = "http://localhost:5000/api";
+import { API_URL as API } from "@/lib/api";
 
 type ValidationStatus = "valid" | "invalid" | "disposable" | "no_mx" | "risky";
 

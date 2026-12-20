@@ -31,7 +31,7 @@ import {
   List,
 } from "lucide-react";
 
-const API = "http://localhost:5000/api";
+import { API_URL as API } from "@/lib/api";
 
 interface RawLead {
   id: number;

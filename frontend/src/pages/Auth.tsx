@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import axios from "axios";
 import { useAuth0 } from "@auth0/auth0-react";
 import { Button } from "@/components/ui/button";
+import { API_URL } from "@/lib/api";
 import { Sparkles, LogOut, LayoutDashboard, ArrowRight, Loader2 } from "lucide-react";
 
 const Auth = () => {
@@ -25,7 +26,7 @@ const Auth = () => {
         try {
           const token = await getAccessTokenSilently();
           await axios.post(
-            "http://localhost:5000/api/users",
+            `${API_URL}/users`,
             {
               auth0_id: user.sub,
               name: user.name,

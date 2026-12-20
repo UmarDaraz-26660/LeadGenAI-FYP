@@ -16,7 +16,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 
-const API = "http://localhost:5000/api";
+import { API_URL as API } from "@/lib/api";
 
 type DatePreset = "all" | "today" | "7d" | "30d";
 

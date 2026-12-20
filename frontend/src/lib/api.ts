@@ -1,9 +1,14 @@
 import axios from "axios";
 import { useAuth0 } from "@auth0/auth0-react";
-import { cn } from "./utils";
+
+export const BACKEND_URL = (
+  import.meta.env.VITE_BACKEND_URL || "http://localhost:5000"
+).replace(/\/+$/, "");
+
+export const API_URL = `${BACKEND_URL}/api`;
 
 const API = axios.create({
-  baseURL: import.meta.env.VITE_BACKEND_URL,
+  baseURL: BACKEND_URL,
 });
 
 // Custom hook to attach token automatically

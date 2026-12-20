@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { LayoutDashboard, LogOut, Sparkles, ArrowRight, Menu, X } from "lucide-react";
 import { useAuth0 } from "@auth0/auth0-react";
 import { Link, useNavigate } from "react-router-dom";
+import { API_URL } from "@/lib/api";
 
 const Navbar = () => {
   const { loginWithRedirect, isAuthenticated, logout, user } = useAuth0();
@@ -11,7 +12,7 @@ const Navbar = () => {
 
   const saveUserToBackend = async (u: any) => {
     try {
-      await fetch("http://localhost:5000/api/users/save", {
+      await fetch(`${API_URL}/users/save`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

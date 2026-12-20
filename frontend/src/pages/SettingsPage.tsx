@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { notifyProfileUpdated, useUserProfile } from "@/hooks/useUserProfile";
 import { Server, KeyRound, Save, Pencil, CheckCircle2, User } from "lucide-react";
 
-const API = "http://localhost:5000/api";
+import { API_URL as API } from "@/lib/api";
 
 export default function SettingsPage() {
   const { user, isAuthenticated, isLoading } = useAuth0();

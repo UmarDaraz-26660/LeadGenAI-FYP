@@ -12,6 +12,7 @@ import {
 import { Search, Loader2, MapPin, Briefcase, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth0 } from "@auth0/auth0-react";
+import { BACKEND_URL } from "@/lib/api";
 
 interface LeadScraperFormProps {
   onScrapComplete: (leads: any[]) => void;
@@ -51,7 +52,7 @@ const LeadScraperForm = ({ onScrapComplete }: LeadScraperFormProps) => {
     setIsLoading(true);
 
     try {
-      const scrapeRes = await fetch("http://localhost:5000/scrape", {
+      const scrapeRes = await fetch(`${BACKEND_URL}/scrape`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -73,7 +74,7 @@ const LeadScraperForm = ({ onScrapComplete }: LeadScraperFormProps) => {
       }
 
       const leadsRes = await fetch(
-        `http://localhost:5000/leads?email=${encodeURIComponent(user.email)}&category=${encodeURIComponent(category)}&location=${encodeURIComponent(location)}`
+        `${BACKEND_URL}/leads?email=${encodeURIComponent(user.email)}&category=${encodeURIComponent(category)}&location=${encodeURIComponent(location)}`
       );
 
       const leads = await leadsRes.json();

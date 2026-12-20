@@ -13,7 +13,9 @@ import { useAuth0 } from "@auth0/auth0-react";
 import { useToast } from "@/hooks/use-toast";
 import { Hash, Sparkles, Copy, Check, Loader2, Clock } from "lucide-react";
 
-const API = "http://localhost:5000/api/hashtags";
+import { API_URL } from "@/lib/api";
+
+const API = `${API_URL}/hashtags`;
 
 const PLATFORMS = [
   { id: "instagram", label: "Instagram", count: "18 tags" },
