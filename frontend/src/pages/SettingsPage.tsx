@@ -38,6 +38,34 @@ export default function SettingsPage() {
     }
   }, [savedName, displayName]);
 
+  useEffect(() => {
+    if (!userEmail) return;
+
+    const loadSMTP = async () => {
+      try {
+        const res = await fetch(`${API}/email-settings/${encodeURIComponent(userEmail)}`);
+        const data = await res.json();
+
+        if (data.exists && data.data) {
+          const s = data.data;
+          setSmtpHost(s.smtp_host || "");
+          setSmtpPort(s.smtp_port || 587);
+          setSmtpUser(s.smtp_user || "");
+          setSmtpPass(s.smtp_pass || "");
+          setLoaded(true);
+          setEditMode(false);
+        } else {
+          setLoaded(false);
+          setEditMode(true);
+        }
+      } catch (err) {
+        console.error("Load SMTP error:", err);
+      }
+    };
+
+    loadSMTP();
+  }, [userEmail]);
+
   const saveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!userEmail || !profileName.trim()) {
@@ -75,9 +103,7 @@ export default function SettingsPage() {
         title: "Profile updated",
         description: `Your display name is now "${profileName.trim()}".`,
       });
-    } catch (err) {
-      console.error(err);
-      // Even if backend is offline, cache locally so UI reflects immediately
+    } catch {
       notifyProfileUpdated(userEmail, profileName.trim());
       toast({
         title: "Saved locally",
@@ -87,34 +113,6 @@ export default function SettingsPage() {
       setSavingProfile(false);
     }
   };
-
-  useEffect(() => {
-    if (!userEmail) return;
-
-    const loadSMTP = async () => {
-      try {
-        const res = await fetch(`${API}/email-settings/${userEmail}`);
-        const data = await res.json();
-
-        if (data.exists && data.data) {
-          const s = data.data;
-          setSmtpHost(s.smtp_host || "");
-          setSmtpPort(s.smtp_port || 587);
-          setSmtpUser(s.smtp_user || "");
-          setSmtpPass(s.smtp_pass || "");
-          setLoaded(true);
-          setEditMode(false);
-        } else {
-          setLoaded(false);
-          setEditMode(true);
-        }
-      } catch (err) {
-        console.error("Load SMTP error:", err);
-      }
-    };
-
-    loadSMTP();
-  }, [userEmail]);
 
   const saveSMTP = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -177,19 +175,19 @@ export default function SettingsPage() {
     <div className="w-full space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Settings</h1>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Settings</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Configure your SMTP server credentials for automated email sequences.
+            Manage your profile name and SMTP server credentials for automated email sequences.
           </p>
         </div>
 
         {loaded && (
           <Badge
             variant="outline"
-            className="gap-1.5 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 self-start sm:self-auto"
+            className="gap-1.5 bg-emerald-500/10 text-emerald-300 border-emerald-500/30 self-start sm:self-auto"
           >
             <CheckCircle2 className="h-3.5 w-3.5" />
-            Configured
+            SMTP Configured
           </Badge>
         )}
       </div>
@@ -198,7 +196,7 @@ export default function SettingsPage() {
       <Card className="saas-card">
         <CardHeader>
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-lg bg-indigo-500/15 text-indigo-400 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-400 ring-1 ring-indigo-500/25 flex items-center justify-center">
               <User className="h-4 w-4" />
             </div>
             <div>
@@ -221,6 +219,7 @@ export default function SettingsPage() {
                 placeholder="e.g. Umar Daraz"
                 value={profileName}
                 onChange={(e) => setProfileName(e.target.value)}
+                className="bg-white/[0.03] border-white/[0.08]"
                 required
               />
             </div>
@@ -228,7 +227,7 @@ export default function SettingsPage() {
               <Button
                 type="submit"
                 disabled={savingProfile}
-                className="w-full sm:w-auto hero-gradient text-white border-0 shadow-sm hover:opacity-95 gap-2 h-10 px-5"
+                className="w-full sm:w-auto hero-gradient text-white border-0 glow-effect hover:opacity-95 gap-2 h-10 px-5"
               >
                 <Save className="h-4 w-4" />
                 {savingProfile ? "Saving..." : "Save Name"}
@@ -238,17 +237,16 @@ export default function SettingsPage() {
         </CardContent>
       </Card>
 
+      {/* SMTP Configuration Card */}
       <Card className="saas-card">
         <CardHeader>
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-primary/15 text-indigo-400 ring-1 ring-primary/25 flex items-center justify-center">
               <Server className="h-4 w-4" />
             </div>
             <div>
-              <CardTitle className="text-base font-bold">SMTP Server Configuration</CardTitle>
-              <CardDescription className="text-xs">
-                Account: {userEmail}
-              </CardDescription>
+              <CardTitle className="text-base font-bold text-white">SMTP Server Configuration</CardTitle>
+              <CardDescription className="text-xs">Account: {userEmail}</CardDescription>
             </div>
           </div>
         </CardHeader>
@@ -273,6 +271,7 @@ export default function SettingsPage() {
                   value={smtpHost}
                   disabled={!editMode}
                   onChange={(e) => setSmtpHost(e.target.value)}
+                  className="bg-white/[0.03] border-white/[0.08]"
                 />
               </div>
 
@@ -287,6 +286,7 @@ export default function SettingsPage() {
                   value={smtpPort}
                   disabled={!editMode}
                   onChange={(e) => setSmtpPort(Number(e.target.value))}
+                  className="bg-white/[0.03] border-white/[0.08]"
                 />
               </div>
             </div>
@@ -302,6 +302,7 @@ export default function SettingsPage() {
                   value={smtpUser}
                   disabled={!editMode}
                   onChange={(e) => setSmtpUser(e.target.value)}
+                  className="bg-white/[0.03] border-white/[0.08]"
                 />
               </div>
 
@@ -318,18 +319,18 @@ export default function SettingsPage() {
                     value={smtpPass}
                     disabled={!editMode}
                     onChange={(e) => setSmtpPass(e.target.value)}
-                    className="pl-9"
+                    className="pl-9 bg-white/[0.03] border-white/[0.08]"
                   />
                 </div>
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-3 border-t border-border/60">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-3 border-t border-white/[0.06]">
               {editMode && (
                 <Button
                   type="submit"
                   disabled={saving}
-                  className="w-full sm:w-auto hero-gradient text-white border-0 shadow-sm hover:opacity-95 gap-2"
+                  className="w-full sm:w-auto hero-gradient text-white border-0 glow-effect hover:opacity-95 gap-2"
                 >
                   <Save className="h-4 w-4" />
                   {saving ? "Saving..." : loaded ? "Update SMTP" : "Save SMTP"}
@@ -341,7 +342,7 @@ export default function SettingsPage() {
                   type="button"
                   variant="outline"
                   onClick={() => setEditMode(!editMode)}
-                  className="w-full sm:w-auto gap-2"
+                  className="w-full sm:w-auto gap-2 border-white/[0.1] bg-white/[0.03] hover:bg-white/[0.08]"
                 >
                   <Pencil className="h-3.5 w-3.5" />
                   {editMode ? "Cancel" : "Edit Settings"}

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { useAuth0 } from "@auth0/auth0-react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
@@ -18,9 +18,42 @@ import {
   Loader2,
   Clock,
   Settings,
+  FileText,
+  Sparkles,
+  FlaskConical,
+  X,
 } from "lucide-react";
 
 import { API_URL as API } from "@/lib/api";
+
+const TEMPLATES = [
+  {
+    name: "Cold B2B Intro",
+    subject: "Quick question about growing your client pipeline",
+    message:
+      "Hi there,\n\nI came across your business and was impressed by your work. We help teams like yours automate lead discovery and outbound outreach to book more qualified calls every week.\n\nWould you be open to a quick 10-minute chat this week?\n\nBest regards,",
+  },
+  {
+    name: "Gentle Follow-Up",
+    subject: "Following up on my previous note",
+    message:
+      "Hi there,\n\nJust floating this to the top of your inbox in case my last message got buried. I'd love to share a couple of quick ideas tailored to your business.\n\nLet me know if you have a few minutes this week.\n\nBest,",
+  },
+  {
+    name: "Partnership Pitch",
+    subject: "Potential collaboration idea",
+    message:
+      "Hello,\n\nWe work closely with companies in your space and I noticed a great overlap between what our teams do. I'd love to explore a simple partnership that brings value to both of our clients.\n\nAre you the right person to chat with about this?\n\nWarm regards,",
+  },
+];
+
+const parseEmailsFromRaw = (raw: string): string[] => {
+  const tokens = raw
+    .split(/[\r\n,;\s]+/)
+    .map((item) => item.replace(/^["'`(<[]+|["'`>)\]]+$/g, "").trim().toLowerCase())
+    .filter((item) => item.includes("@") && item.includes(".") && item.length > 4);
+  return Array.from(new Set(tokens));
+};
 
 export default function EmailSequencePage() {
   const { user, isAuthenticated, isLoading } = useAuth0();
@@ -28,22 +61,36 @@ export default function EmailSequencePage() {
 
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
-  const [emails, setEmails] = useState<string[]>([]);
+  const [inputMode, setInputMode] = useState<"csv" | "paste">("csv");
+  const [csvEmails, setCsvEmails] = useState<string[]>([]);
+  const [pastedText, setPastedText] = useState("");
   const [fileName, setFileName] = useState("");
   const [delay, setDelay] = useState(10);
 
   const [report, setReport] = useState<any>(null);
   const [loading, setLoading] = useState(false);
+  const [testingSmtp, setTestingSmtp] = useState(false);
 
   const [smtpReady, setSmtpReady] = useState(false);
   const [checkingSMTP, setCheckingSMTP] = useState(true);
+
+  const activeEmails = useMemo(() => {
+    return inputMode === "csv" ? csvEmails : parseEmailsFromRaw(pastedText);
+  }, [inputMode, csvEmails, pastedText]);
+
+  const effectiveDelay = Math.max(10, Number(delay) || 10);
+  const estSeconds = Math.max(0, (activeEmails.length - 1) * (effectiveDelay + 1.5));
+  const estLabel =
+    estSeconds < 60
+      ? `~${Math.round(estSeconds)}s`
+      : `~${Math.floor(estSeconds / 60)}m ${Math.round(estSeconds % 60)}s`;
 
   useEffect(() => {
     if (!isAuthenticated || isLoading || !user?.email) return;
 
     const checkSMTP = async () => {
       try {
-        const res = await fetch(`${API}/email-settings/${user.email}`);
+        const res = await fetch(`${API}/email-settings/${encodeURIComponent(user.email)}`);
         const contentType = res.headers.get("content-type");
 
         if (!contentType || !contentType.includes("application/json")) {
@@ -70,13 +117,58 @@ export default function EmailSequencePage() {
 
     setFileName(file.name);
     const text = await file.text();
+    const parsed = parseEmailsFromRaw(text);
+    setCsvEmails(parsed);
+  };
 
-    const parsed = text
-      .split(/\r?\n|,/)
-      .map((item: string) => item.trim())
-      .filter((item: string) => item.includes("@"));
+  const removeCsvEmail = (emailToRemove: string) => {
+    setCsvEmails((prev) => prev.filter((e) => e !== emailToRemove));
+  };
 
-    setEmails(parsed);
+  const handleTestEmail = async () => {
+    if (!smtpReady || !user?.email) {
+      toast({
+        title: "SMTP not configured",
+        description: "Configure your SMTP settings first.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setTestingSmtp(true);
+    try {
+      const res = await fetch(`${API}/send-test-email`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          user_email: user.email,
+          subject,
+          message,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        toast({
+          title: "Test email failed",
+          description: data.error || "Check your SMTP settings.",
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Test email sent",
+          description: `Check your inbox (${data.to}) to confirm delivery.`,
+        });
+      }
+    } catch {
+      toast({
+        title: "Server error",
+        description: "Could not reach backend server.",
+        variant: "destructive",
+      });
+    } finally {
+      setTestingSmtp(false);
+    }
   };
 
   const handleSend = async (e: React.FormEvent) => {
@@ -91,14 +183,26 @@ export default function EmailSequencePage() {
       return;
     }
 
-    if (!emails.length) {
+    if (!activeEmails.length) {
       toast({
         title: "No recipients loaded",
-        description: "Please upload a CSV file with recipient email addresses.",
+        description: "Upload a CSV file or paste at least one recipient email.",
         variant: "destructive",
       });
       return;
     }
+
+    if (activeEmails.length > 100) {
+      toast({
+        title: "Batch limit exceeded",
+        description: "Maximum 100 recipients per campaign batch to prevent SMTP blocks.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const safeDelay = Math.min(Math.max(Number(delay) || 10, 10), 120);
+    if (safeDelay !== delay) setDelay(safeDelay);
 
     setLoading(true);
     setReport(null);
@@ -111,8 +215,8 @@ export default function EmailSequencePage() {
           user_email: user?.email,
           subject,
           message,
-          emails,
-          delay,
+          emails: activeEmails,
+          delay: safeDelay,
         }),
       });
 
@@ -128,7 +232,7 @@ export default function EmailSequencePage() {
         setReport(data.report);
         toast({
           title: "Campaign finished",
-          description: `Sent ${data.report?.sent ?? 0} of ${data.report?.total ?? emails.length} emails.`,
+          description: `Sent ${data.report?.sent ?? 0} of ${data.report?.total ?? activeEmails.length} emails.`,
         });
       }
     } catch (err) {
@@ -147,7 +251,7 @@ export default function EmailSequencePage() {
     return (
       <div className="w-full space-y-6">
         <Skeleton className="h-8 w-52" />
-        <Skeleton className="h-80 w-full rounded-xl" />
+        <Skeleton className="h-80 w-full rounded-2xl" />
       </div>
     );
   }
@@ -160,9 +264,11 @@ export default function EmailSequencePage() {
     <div className="w-full space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">Email Sequences</h1>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            Email Sequences
+          </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Compose an outreach campaign and send emails with a custom pacing delay.
+            Compose an outreach campaign, test your SMTP, and send paced emails with per-recipient delivery logs.
           </p>
         </div>
 
@@ -170,8 +276,8 @@ export default function EmailSequencePage() {
           variant="outline"
           className={
             smtpReady
-              ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 self-start sm:self-auto"
-              : "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30 self-start sm:self-auto"
+              ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/30 self-start sm:self-auto"
+              : "bg-amber-500/10 text-amber-300 border-amber-500/30 self-start sm:self-auto"
           }
         >
           {smtpReady ? "SMTP Connected" : "SMTP Not Configured"}
@@ -179,7 +285,7 @@ export default function EmailSequencePage() {
       </div>
 
       {!smtpReady && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-200">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
           <div className="flex items-center gap-2.5">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             <span>You need to configure your SMTP settings before launching a campaign.</span>
@@ -195,8 +301,35 @@ export default function EmailSequencePage() {
 
       <Card className="saas-card">
         <CardHeader>
-          <CardTitle className="text-base font-bold">Compose Campaign</CardTitle>
-          <CardDescription>Sending from your configured SMTP account ({user?.email})</CardDescription>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <CardTitle className="text-base font-bold text-white">Compose Campaign</CardTitle>
+              <CardDescription>
+                Sending via your saved SMTP account ({user?.email})
+              </CardDescription>
+            </div>
+
+            {/* Quick Templates */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] text-muted-foreground mr-1 flex items-center gap-1">
+                <Sparkles className="h-3 w-3 text-indigo-400" />
+                Templates:
+              </span>
+              {TEMPLATES.map((tpl) => (
+                <button
+                  key={tpl.name}
+                  type="button"
+                  onClick={() => {
+                    setSubject(tpl.subject);
+                    setMessage(tpl.message);
+                  }}
+                  className="text-[11px] rounded-full border border-white/[0.08] bg-white/[0.03] hover:bg-indigo-500/15 hover:border-indigo-400/30 hover:text-indigo-200 px-2.5 py-1 transition-colors"
+                >
+                  {tpl.name}
+                </button>
+              ))}
+            </div>
+          </div>
         </CardHeader>
 
         <CardContent>
@@ -210,6 +343,7 @@ export default function EmailSequencePage() {
                 placeholder="Quick question about your website..."
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
+                className="bg-white/[0.03] border-white/[0.08]"
                 required
               />
             </div>
@@ -224,66 +358,178 @@ export default function EmailSequencePage() {
                 placeholder="Write your personalized outreach message..."
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
+                className="bg-white/[0.03] border-white/[0.08]"
                 required
               />
             </div>
 
-            <div className="grid sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="delay" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Delay Between Emails (Seconds)
+            {/* Recipients Source Switcher */}
+            <div className="space-y-3 pt-1">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Recipients
                 </Label>
-                <div className="relative">
-                  <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    id="delay"
-                    type="number"
-                    min={0}
-                    value={delay}
-                    onChange={(e) => setDelay(Number(e.target.value))}
-                    className="pl-9"
-                  />
+                <div className="grid grid-cols-2 sm:inline-flex rounded-xl border border-white/[0.08] bg-white/[0.03] p-1 w-full sm:w-auto">
+                  <button
+                    type="button"
+                    onClick={() => setInputMode("csv")}
+                    className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition-all ${
+                      inputMode === "csv"
+                        ? "bg-primary/20 text-white border border-primary/30"
+                        : "text-muted-foreground hover:text-white"
+                    }`}
+                  >
+                    <Upload className="h-3.5 w-3.5" />
+                    Upload CSV
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setInputMode("paste")}
+                    className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition-all ${
+                      inputMode === "paste"
+                        ? "bg-primary/20 text-white border border-primary/30"
+                        : "text-muted-foreground hover:text-white"
+                    }`}
+                  >
+                    <FileText className="h-3.5 w-3.5" />
+                    Paste Emails
+                  </button>
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  Recipients CSV
-                </Label>
-                <label className="flex items-center justify-between gap-2 h-10 rounded-md border border-dashed border-input hover:border-primary/50 bg-muted/30 px-3 cursor-pointer transition-colors">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <Upload className="h-4 w-4 text-muted-foreground shrink-0" />
-                    <span className="text-xs text-muted-foreground truncate">
-                      {fileName ? `${fileName} (${emails.length})` : "Upload recipients .csv"}
-                    </span>
+              <div className="grid sm:grid-cols-3 gap-4">
+                <div className="sm:col-span-2">
+                  {inputMode === "csv" ? (
+                    <label className="flex items-center justify-between gap-2 h-10 rounded-md border border-dashed border-white/[0.15] hover:border-primary/50 bg-white/[0.02] px-3 cursor-pointer transition-colors">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Upload className="h-4 w-4 text-muted-foreground shrink-0" />
+                        <span className="text-xs text-muted-foreground truncate">
+                          {fileName
+                            ? `${fileName} (${csvEmails.length} unique emails)`
+                            : "Upload recipients .csv (quotes & duplicates cleaned automatically)"}
+                        </span>
+                      </div>
+                      <span className="text-xs font-medium text-indigo-400 shrink-0">Browse</span>
+                      <input type="file" accept=".csv,.txt" onChange={handleCSV} className="hidden" />
+                    </label>
+                  ) : (
+                    <Textarea
+                      rows={3}
+                      placeholder="Paste or type emails separated by commas or new lines..."
+                      value={pastedText}
+                      onChange={(e) => setPastedText(e.target.value)}
+                      className="bg-white/[0.03] border-white/[0.08] text-xs"
+                    />
+                  )}
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="delay" className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                    Delay (Min 10s)
+                  </Label>
+                  <div className="relative">
+                    <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      id="delay"
+                      type="number"
+                      min={10}
+                      max={120}
+                      value={delay}
+                      onChange={(e) => {
+                        const val = Number(e.target.value);
+                        setDelay(val < 10 ? 10 : Math.min(val, 120));
+                      }}
+                      onBlur={() => setDelay((prev) => Math.min(Math.max(Number(prev) || 10, 10), 120))}
+                      className="pl-9 bg-white/[0.03] border-white/[0.08]"
+                    />
                   </div>
-                  <span className="text-xs font-medium text-primary shrink-0">Browse</span>
-                  <input type="file" accept=".csv" onChange={handleCSV} className="hidden" />
-                </label>
+                  <p className="text-[10px] text-muted-foreground">
+                    10–120s (+0–3s random jitter) · Max 100/batch
+                  </p>
+                </div>
               </div>
+
+              {/* Preview Chips */}
+              {activeEmails.length > 0 && (
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                  {activeEmails.slice(0, 8).map((addr) => (
+                    <span
+                      key={addr}
+                      className="inline-flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-0.5 text-[11px] text-white/85"
+                    >
+                      {addr}
+                      {inputMode === "csv" && (
+                        <button
+                          type="button"
+                          onClick={() => removeCsvEmail(addr)}
+                          className="text-muted-foreground hover:text-red-400"
+                          aria-label={`Remove ${addr}`}
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      )}
+                    </span>
+                  ))}
+                  {activeEmails.length > 8 && (
+                    <span className="rounded-full bg-indigo-500/15 text-indigo-300 px-2.5 py-0.5 text-[11px] font-medium">
+                      +{activeEmails.length - 8} more
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-border/60">
-              <span className="text-xs text-muted-foreground">
-                Recipients loaded: <strong className="text-foreground">{emails.length}</strong>
-              </span>
-              <Button
-                type="submit"
-                disabled={loading}
-                className="w-full sm:w-auto hero-gradient text-white border-0 shadow-sm hover:opacity-95 gap-2 px-6"
-              >
-                {loading ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Sending Campaign...
-                  </>
-                ) : (
-                  <>
-                    <Send className="h-4 w-4" />
-                    Start Campaign
-                  </>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-white/[0.06]">
+              <div className="text-xs text-muted-foreground space-x-3">
+                <span>
+                  Recipients: <strong className="text-white">{activeEmails.length}</strong>
+                </span>
+                {activeEmails.length > 1 && (
+                  <span>
+                    Est. time: <strong className="text-indigo-300">{estLabel}</strong>
+                  </span>
                 )}
-              </Button>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={testingSmtp || !smtpReady}
+                  onClick={handleTestEmail}
+                  className="w-full sm:w-auto border-white/[0.1] bg-white/[0.03] hover:bg-white/[0.08] gap-2"
+                >
+                  {testingSmtp ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Testing...
+                    </>
+                  ) : (
+                    <>
+                      <FlaskConical className="h-4 w-4" />
+                      Send Test to Myself
+                    </>
+                  )}
+                </Button>
+
+                <Button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full sm:w-auto hero-gradient text-white border-0 glow-effect hover:opacity-95 gap-2 px-6"
+                >
+                  {loading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Sending Campaign...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="h-4 w-4" />
+                      Start Campaign
+                    </>
+                  )}
+                </Button>
+              </div>
             </div>
           </form>
         </CardContent>
@@ -292,31 +538,64 @@ export default function EmailSequencePage() {
       {report && (
         <Card className="saas-card">
           <CardHeader>
-            <CardTitle className="text-base font-bold">Delivery Report</CardTitle>
+            <CardTitle className="text-base font-bold text-white">Delivery Report</CardTitle>
+            <CardDescription className="text-xs">
+              Per-recipient send status for this campaign
+            </CardDescription>
           </CardHeader>
-          <CardContent className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-            <div className="rounded-xl border border-border/70 bg-muted/30 p-4">
-              <div className="text-xs text-muted-foreground">Total</div>
-              <div className="text-2xl font-extrabold mt-1">{report.total}</div>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+              <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-4">
+                <div className="text-xs text-muted-foreground">Total</div>
+                <div className="text-2xl font-extrabold text-white mt-1">{report.total}</div>
+              </div>
+              <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-4">
+                <div className="flex items-center gap-1.5 text-xs text-emerald-300">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  Sent
+                </div>
+                <div className="text-2xl font-extrabold text-emerald-300 mt-1">
+                  {report.sent}
+                </div>
+              </div>
+              <div className="rounded-xl border border-red-500/25 bg-red-500/10 p-4">
+                <div className="flex items-center gap-1.5 text-xs text-red-300">
+                  <XCircle className="h-3.5 w-3.5" />
+                  Failed
+                </div>
+                <div className="text-2xl font-extrabold text-red-300 mt-1">
+                  {report.failed}
+                </div>
+              </div>
             </div>
-            <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-4">
-              <div className="flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-300">
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                Sent
+
+            {Array.isArray(report.details) && report.details.length > 0 && (
+              <div className="rounded-xl border border-white/[0.08] divide-y divide-white/[0.06] max-h-64 overflow-auto">
+                {report.details.map((item: any, idx: number) => (
+                  <div
+                    key={idx}
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 px-4 py-2.5 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-medium text-white/95 break-all">{item.email}</div>
+                      {item.error && (
+                        <div className="text-[11px] text-red-300/90 mt-0.5">{item.error}</div>
+                      )}
+                    </div>
+                    <Badge
+                      variant="outline"
+                      className={
+                        item.status === "sent"
+                          ? "self-start sm:self-auto bg-emerald-500/10 text-emerald-300 border-emerald-500/30"
+                          : "self-start sm:self-auto bg-red-500/10 text-red-300 border-red-500/30"
+                      }
+                    >
+                      {item.status === "sent" ? "Sent" : "Failed"}
+                    </Badge>
+                  </div>
+                ))}
               </div>
-              <div className="text-2xl font-extrabold text-emerald-700 dark:text-emerald-300 mt-1">
-                {report.sent}
-              </div>
-            </div>
-            <div className="rounded-xl border border-red-500/25 bg-red-500/10 p-4">
-              <div className="flex items-center gap-1.5 text-xs text-red-700 dark:text-red-300">
-                <XCircle className="h-3.5 w-3.5" />
-                Failed
-              </div>
-              <div className="text-2xl font-extrabold text-red-700 dark:text-red-300 mt-1">
-                {report.failed}
-              </div>
-            </div>
+            )}
           </CardContent>
         </Card>
       )}
