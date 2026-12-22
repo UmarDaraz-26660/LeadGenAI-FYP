@@ -18,7 +18,6 @@ router.post("/email-settings", async (req, res) => {
   try {
     let passToStore = encryptSecret(smtp_pass);
 
-    // If user kept masked placeholder while updating host/port/user, keep existing secret
     if (smtp_pass === MASKED_PASS) {
       const existing = await pool.query(
         "SELECT smtp_pass FROM email_settings WHERE user_email = $1",
