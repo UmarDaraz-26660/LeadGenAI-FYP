@@ -7,7 +7,19 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { notifyProfileUpdated, useUserProfile } from "@/hooks/useUserProfile";
-import { Server, KeyRound, Save, Pencil, CheckCircle2, User } from "lucide-react";
+import {
+  Server,
+  KeyRound,
+  Save,
+  Pencil,
+  CheckCircle2,
+  User,
+  HelpCircle,
+  ChevronDown,
+  ChevronUp,
+  ExternalLink,
+  Sparkles,
+} from "lucide-react";
 
 import { API_URL as API } from "@/lib/api";
 
@@ -27,6 +39,7 @@ export default function SettingsPage() {
   const [loaded, setLoaded] = useState(false);
   const [editMode, setEditMode] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [showGmailGuide, setShowGmailGuide] = useState(false);
 
   const userEmail = user?.email || "";
 
@@ -240,18 +253,104 @@ export default function SettingsPage() {
       {/* SMTP Configuration Card */}
       <Card className="saas-card">
         <CardHeader>
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-primary/15 text-indigo-400 ring-1 ring-primary/25 flex items-center justify-center">
-              <Server className="h-4 w-4" />
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-primary/15 text-indigo-400 ring-1 ring-primary/25 flex items-center justify-center shrink-0">
+                <Server className="h-4 w-4" />
+              </div>
+              <div>
+                <CardTitle className="text-base font-bold text-white">SMTP Server Configuration</CardTitle>
+                <CardDescription className="text-xs">Account: {userEmail}</CardDescription>
+              </div>
             </div>
-            <div>
-              <CardTitle className="text-base font-bold text-white">SMTP Server Configuration</CardTitle>
-              <CardDescription className="text-xs">Account: {userEmail}</CardDescription>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {editMode && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setSmtpHost("smtp.gmail.com");
+                    setSmtpPort(587);
+                    if (!smtpUser && userEmail) setSmtpUser(userEmail);
+                    toast({
+                      title: "Gmail defaults applied",
+                      description: "Now paste your 16-character Gmail App Password and save.",
+                    });
+                  }}
+                  className="h-8 text-xs gap-1.5 border-indigo-400/30 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 hover:text-white"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Use Gmail Defaults
+                </Button>
+              )}
+
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => setShowGmailGuide((prev) => !prev)}
+                className="h-8 text-xs gap-1.5 text-muted-foreground hover:text-white hover:bg-white/[0.06]"
+              >
+                <HelpCircle className="h-3.5 w-3.5" />
+                Gmail Setup Guide
+                {showGmailGuide ? (
+                  <ChevronUp className="h-3.5 w-3.5" />
+                ) : (
+                  <ChevronDown className="h-3.5 w-3.5" />
+                )}
+              </Button>
             </div>
           </div>
         </CardHeader>
 
-        <CardContent>
+        <CardContent className="space-y-5">
+          {showGmailGuide && (
+            <div className="rounded-xl border border-indigo-400/20 bg-indigo-500/[0.07] p-4 space-y-3 text-xs">
+              <div className="font-semibold text-white">
+                How to configure Gmail SMTP (takes ~2 minutes)
+              </div>
+              <p className="text-muted-foreground">
+                Google requires a 16-character <strong className="text-white">App Password</strong> instead of your normal Gmail login password:
+              </p>
+              <ol className="space-y-2 list-decimal list-inside text-white/85">
+                <li>
+                  Turn on <strong className="text-white">2-Step Verification</strong> in{" "}
+                  <a
+                    href="https://myaccount.google.com/security"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-indigo-300 hover:underline font-medium"
+                  >
+                    Google Account Security
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                  .
+                </li>
+                <li>
+                  Open{" "}
+                  <a
+                    href="https://myaccount.google.com/apppasswords"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-indigo-300 hover:underline font-medium"
+                  >
+                    Google App Passwords
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                  , enter <code className="rounded bg-white/10 px-1.5 py-0.5 text-white">LeadGen AI</code>, and click <strong className="text-white">Create</strong>.
+                </li>
+                <li>
+                  Click <strong className="text-white">Use Gmail Defaults</strong> above (<code className="rounded bg-white/10 px-1.5 py-0.5 text-white">smtp.gmail.com</code>, port <code className="rounded bg-white/10 px-1.5 py-0.5 text-white">587</code>), paste the 16-character App Password, and save.
+                </li>
+                <li>
+                  Open <strong className="text-white">Email Sequences</strong> and click <strong className="text-white">Send Test to Myself</strong> to confirm delivery.
+                </li>
+              </ol>
+            </div>
+          )}
+
           <form onSubmit={saveSMTP} className="space-y-4">
             <div className="space-y-2">
               <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
