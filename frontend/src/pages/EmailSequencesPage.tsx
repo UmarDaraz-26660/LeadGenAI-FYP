@@ -72,7 +72,11 @@ export default function EmailSequencePage() {
   const [testingSmtp, setTestingSmtp] = useState(false);
 
   const [smtpReady, setSmtpReady] = useState(false);
+  const [gmailReady, setGmailReady] = useState(false);
+  const [gmailAddress, setGmailAddress] = useState("");
   const [checkingSMTP, setCheckingSMTP] = useState(true);
+
+  const deliveryReady = gmailReady || smtpReady;
 
   const activeEmails = useMemo(() => {
     return inputMode === "csv" ? csvEmails : parseEmailsFromRaw(pastedText);
@@ -88,27 +92,34 @@ export default function EmailSequencePage() {
   useEffect(() => {
     if (!isAuthenticated || isLoading || !user?.email) return;
 
-    const checkSMTP = async () => {
+    const checkDelivery = async () => {
       try {
-        const res = await fetch(`${API}/email-settings/${encodeURIComponent(user.email)}`);
-        const contentType = res.headers.get("content-type");
+        const [gmailRes, smtpRes] = await Promise.allSettled([
+          fetch(`${API}/gmail/status/${encodeURIComponent(user.email)}`),
+          fetch(`${API}/email-settings/${encodeURIComponent(user.email)}`),
+        ]);
 
-        if (!contentType || !contentType.includes("application/json")) {
-          setSmtpReady(false);
-          return;
+        if (gmailRes.status === "fulfilled" && gmailRes.value.ok) {
+          const gData = await gmailRes.value.json();
+          setGmailReady(Boolean(gData.connected));
+          setGmailAddress(gData.gmail_address || "");
         }
 
-        const data = await res.json();
-        setSmtpReady(Boolean(data.exists));
+        if (smtpRes.status === "fulfilled" && smtpRes.value.ok) {
+          const ct = smtpRes.value.headers.get("content-type");
+          if (ct && ct.includes("application/json")) {
+            const sData = await smtpRes.value.json();
+            setSmtpReady(Boolean(sData.exists));
+          }
+        }
       } catch (err) {
-        console.error("SMTP check failed:", err);
-        setSmtpReady(false);
+        console.error("Delivery check failed:", err);
       } finally {
         setCheckingSMTP(false);
       }
     };
 
-    checkSMTP();
+    checkDelivery();
   }, [user, isAuthenticated, isLoading]);
 
   const handleCSV = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -126,10 +137,10 @@ export default function EmailSequencePage() {
   };
 
   const handleTestEmail = async () => {
-    if (!smtpReady || !user?.email) {
+    if (!deliveryReady || !user?.email) {
       toast({
-        title: "SMTP not configured",
-        description: "Configure your SMTP settings first.",
+        title: "Email not connected",
+        description: "Connect Gmail or configure SMTP in Settings first.",
         variant: "destructive",
       });
       return;
@@ -174,10 +185,10 @@ export default function EmailSequencePage() {
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!smtpReady) {
+    if (!deliveryReady) {
       toast({
-        title: "SMTP not configured",
-        description: "Please configure your SMTP credentials in Settings first.",
+        title: "Email not connected",
+        description: "Connect Gmail (recommended) or configure SMTP in Settings first.",
         variant: "destructive",
       });
       return;
@@ -275,25 +286,29 @@ export default function EmailSequencePage() {
         <Badge
           variant="outline"
           className={
-            smtpReady
+            deliveryReady
               ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/30 self-start sm:self-auto"
               : "bg-amber-500/10 text-amber-300 border-amber-500/30 self-start sm:self-auto"
           }
         >
-          {smtpReady ? "SMTP Connected" : "SMTP Not Configured"}
+          {gmailReady
+            ? `Gmail API Connected (${gmailAddress || "HTTPS"})`
+            : smtpReady
+            ? "SMTP Connected"
+            : "Email Not Connected"}
         </Badge>
       </div>
 
-      {!smtpReady && (
+      {!deliveryReady && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
           <div className="flex items-center gap-2.5">
             <AlertTriangle className="h-4 w-4 shrink-0" />
-            <span>You need to configure your SMTP settings before launching a campaign.</span>
+            <span>Connect your Gmail account (HTTPS) or configure SMTP in Settings before launching a campaign.</span>
           </div>
           <Button asChild size="sm" variant="outline" className="shrink-0 gap-1.5">
             <Link to="/dashboard/settings">
               <Settings className="h-3.5 w-3.5" />
-              Configure SMTP
+              Open Settings
             </Link>
           </Button>
         </div>
@@ -495,7 +510,7 @@ export default function EmailSequencePage() {
                 <Button
                   type="button"
                   variant="outline"
-                  disabled={testingSmtp || !smtpReady}
+                  disabled={testingSmtp || !deliveryReady}
                   onClick={handleTestEmail}
                   className="w-full sm:w-auto border-white/[0.1] bg-white/[0.03] hover:bg-white/[0.08] gap-2"
                 >

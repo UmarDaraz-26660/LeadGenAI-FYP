@@ -19,6 +19,8 @@ import {
   ChevronUp,
   ExternalLink,
   Sparkles,
+  Mail,
+  Unlink,
 } from "lucide-react";
 
 import { API_URL as API } from "@/lib/api";
@@ -40,6 +42,10 @@ export default function SettingsPage() {
   const [editMode, setEditMode] = useState(true);
   const [saving, setSaving] = useState(false);
   const [showGmailGuide, setShowGmailGuide] = useState(false);
+
+  const [gmailConnected, setGmailConnected] = useState(false);
+  const [gmailAddress, setGmailAddress] = useState("");
+  const [disconnectingGmail, setDisconnectingGmail] = useState(false);
 
   const userEmail = user?.email || "";
 
@@ -77,7 +83,81 @@ export default function SettingsPage() {
     };
 
     loadSMTP();
+
+    const loadGmailStatus = async () => {
+      try {
+        const res = await fetch(`${API}/gmail/status/${encodeURIComponent(userEmail)}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        setGmailConnected(Boolean(data.connected));
+        setGmailAddress(data.gmail_address || "");
+      } catch (err) {
+        console.error("Load Gmail status error:", err);
+      }
+    };
+
+    loadGmailStatus();
   }, [userEmail]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const gmailState = params.get("gmail");
+    if (!gmailState) return;
+
+    if (gmailState === "connected") {
+      const acc = params.get("account") || "";
+      setGmailConnected(true);
+      if (acc) setGmailAddress(acc);
+      toast({
+        title: "Gmail connected",
+        description: acc
+          ? `Connected ${acc} via Gmail API (HTTPS port 443).`
+          : "Your Gmail account is now connected via Gmail API.",
+      });
+    } else if (gmailState === "error") {
+      const reason = params.get("reason") || "authorization_failed";
+      toast({
+        title: "Gmail connection failed",
+        description: `Could not connect Gmail (${reason}).`,
+        variant: "destructive",
+      });
+    }
+
+    window.history.replaceState({}, document.title, window.location.pathname);
+  }, [toast]);
+
+  const handleConnectGmail = () => {
+    if (!userEmail) return;
+    window.location.href = `${API}/gmail/connect?email=${encodeURIComponent(
+      userEmail
+    )}&origin=${encodeURIComponent(window.location.origin)}`;
+  };
+
+  const handleDisconnectGmail = async () => {
+    if (!userEmail) return;
+    setDisconnectingGmail(true);
+    try {
+      const res = await fetch(`${API}/gmail/disconnect/${encodeURIComponent(userEmail)}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        setGmailConnected(false);
+        setGmailAddress("");
+        toast({
+          title: "Gmail disconnected",
+          description: "Your Gmail API connection was removed.",
+        });
+      }
+    } catch {
+      toast({
+        title: "Error",
+        description: "Failed to disconnect Gmail.",
+        variant: "destructive",
+      });
+    } finally {
+      setDisconnectingGmail(false);
+    }
+  };
 
   const saveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -247,6 +327,78 @@ export default function SettingsPage() {
               </Button>
             </div>
           </form>
+        </CardContent>
+      </Card>
+
+      {/* Connect Gmail (HTTPS API — Recommended) */}
+      <Card className="saas-card border-indigo-400/25">
+        <CardHeader>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-500/25 flex items-center justify-center shrink-0">
+                <Mail className="h-4 w-4" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <CardTitle className="text-base font-bold text-white">
+                    Gmail API (HTTPS)
+                  </CardTitle>
+                  <Badge className="text-[10px] bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+                    Recommended
+                  </Badge>
+                </div>
+                <CardDescription className="text-xs mt-0.5">
+                  Sends over HTTPS (port 443) — works on Render, campus Wi-Fi, and needs no App Password.
+                </CardDescription>
+              </div>
+            </div>
+
+            {gmailConnected && (
+              <Badge
+                variant="outline"
+                className="gap-1.5 bg-emerald-500/10 text-emerald-300 border-emerald-500/30 self-start sm:self-auto"
+              >
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                Connected
+              </Badge>
+            )}
+          </div>
+        </CardHeader>
+
+        <CardContent>
+          {gmailConnected ? (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-emerald-500/20 bg-emerald-500/[0.06] px-4 py-3">
+              <div className="min-w-0">
+                <p className="text-xs text-muted-foreground">Sending emails from</p>
+                <p className="text-sm font-semibold text-white truncate">{gmailAddress || userEmail}</p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={disconnectingGmail}
+                onClick={handleDisconnectGmail}
+                className="w-full sm:w-auto gap-1.5 border-white/[0.1] bg-white/[0.03] hover:bg-red-500/15 hover:text-red-300"
+              >
+                <Unlink className="h-3.5 w-3.5" />
+                {disconnectingGmail ? "Disconnecting..." : "Disconnect Gmail"}
+              </Button>
+            </div>
+          ) : (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <p className="text-xs text-muted-foreground">
+                One-click Google sign-in to send outreach sequences directly from your Gmail inbox over port 443.
+              </p>
+              <Button
+                type="button"
+                onClick={handleConnectGmail}
+                className="w-full sm:w-auto hero-gradient text-white border-0 glow-effect hover:opacity-95 gap-2 shrink-0"
+              >
+                <Mail className="h-4 w-4" />
+                Connect Gmail Account
+              </Button>
+            </div>
+          )}
         </CardContent>
       </Card>
 

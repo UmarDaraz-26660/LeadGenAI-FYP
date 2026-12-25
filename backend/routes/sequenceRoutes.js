@@ -2,10 +2,15 @@ import express from "express";
 import nodemailer from "nodemailer";
 import pool from "../db.js";
 import { decryptSecret } from "../utils/crypto.js";
+import { getGmailApiSender } from "./gmailRoutes.js";
 
 const router = express.Router();
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const MIN_DELAY_SEC = 10;
+const MAX_DELAY_SEC = 120;
+const MAX_BATCH_SIZE = 100;
 
 const cleanEmailList = (emails) => {
   const seen = new Set();
@@ -22,14 +27,25 @@ const cleanEmailList = (emails) => {
   return list;
 };
 
-const createVerifiedTransporter = async (user_email) => {
+/**
+ * Prefers Gmail API over HTTPS (port 443 — works on Render & campus Wi-Fi).
+ * Falls back to user's saved SMTP settings if Gmail API is not connected.
+ */
+const resolveEmailSender = async (user_email) => {
+  // 1) Try Gmail API (HTTPS port 443)
+  const gmailSender = await getGmailApiSender(user_email);
+  if (gmailSender) return gmailSender;
+
+  // 2) Fallback to SMTP
   const result = await pool.query(
     "SELECT * FROM email_settings WHERE user_email = $1",
     [user_email]
   );
 
   if (result.rows.length === 0) {
-    const err = new Error("SMTP not configured. Please update Settings first.");
+    const err = new Error(
+      "No email account connected. Connect Gmail (recommended) or configure SMTP in Settings first."
+    );
     err.status = 400;
     throw err;
   }
@@ -53,13 +69,24 @@ const createVerifiedTransporter = async (user_email) => {
     await transporter.verify();
   } catch (verifyErr) {
     const err = new Error(
-      `SMTP connection failed (${verifyErr.message}). Check your host, port, and App Password in Settings.`
+      `SMTP connection failed (${verifyErr.message}). Connect Gmail in Settings to send over HTTPS (port 443) without SMTP port blocks.`
     );
     err.status = 400;
     throw err;
   }
 
-  return { transporter, smtp };
+  return {
+    provider: "smtp",
+    from: smtp.smtp_user,
+    sendOne: async ({ to, subject, text }) => {
+      await transporter.sendMail({
+        from: smtp.smtp_user,
+        to,
+        subject,
+        text,
+      });
+    },
+  };
 };
 
 // SEND SINGLE TEST EMAIL TO USER
@@ -73,29 +100,28 @@ router.post("/send-test-email", async (req, res) => {
   const target = (to || user_email).trim();
 
   try {
-    const { transporter, smtp } = await createVerifiedTransporter(user_email);
+    const sender = await resolveEmailSender(user_email);
 
-    await transporter.sendMail({
-      from: smtp.smtp_user,
+    await sender.sendOne({
       to: target,
-      subject: subject?.trim() ? `[TEST] ${subject.trim()}` : "[TEST] LeadGen AI SMTP Verification",
+      subject: subject?.trim()
+        ? `[TEST] ${subject.trim()}`
+        : "[TEST] LeadGen AI Email Verification",
       text:
         message?.trim() ||
-        "This is a test email from LeadGen AI. Your SMTP configuration is working properly!",
+        `This is a test email from LeadGen AI sent via ${
+          sender.provider === "gmail_api" ? "Gmail API (HTTPS 443)" : "SMTP"
+        }. Your email setup is working properly!`,
     });
 
-    return res.json({ success: true, to: target });
+    return res.json({ success: true, to: target, provider: sender.provider });
   } catch (err) {
     console.error("❌ Test email error:", err.message);
     return res.status(err.status || 500).json({ error: err.message || "Test email failed" });
   }
 });
 
-const MIN_DELAY_SEC = 10;
-const MAX_DELAY_SEC = 120;
-const MAX_BATCH_SIZE = 100;
-
-// SEND EMAIL SEQUENCE USING USER'S SAVED SMTP
+// SEND EMAIL SEQUENCE
 router.post("/send-sequence", async (req, res) => {
   const { user_email, subject, message, emails, delay = MIN_DELAY_SEC } = req.body || {};
 
@@ -114,14 +140,14 @@ router.post("/send-sequence", async (req, res) => {
 
   if (cleanEmails.length > MAX_BATCH_SIZE) {
     return res.status(400).json({
-      error: `Maximum ${MAX_BATCH_SIZE} recipients allowed per campaign batch to protect your SMTP reputation.`,
+      error: `Maximum ${MAX_BATCH_SIZE} recipients allowed per campaign batch to protect your email reputation.`,
     });
   }
 
   const safeDelaySec = Math.min(Math.max(Number(delay) || MIN_DELAY_SEC, MIN_DELAY_SEC), MAX_DELAY_SEC);
 
   try {
-    const { transporter, smtp } = await createVerifiedTransporter(user_email);
+    const sender = await resolveEmailSender(user_email);
 
     let sent = 0;
     let failed = 0;
@@ -130,8 +156,7 @@ router.post("/send-sequence", async (req, res) => {
     for (let i = 0; i < cleanEmails.length; i++) {
       const recipient = cleanEmails[i];
       try {
-        await transporter.sendMail({
-          from: smtp.smtp_user,
+        await sender.sendOne({
           to: recipient,
           subject: subject.trim(),
           text: message,
@@ -145,7 +170,6 @@ router.post("/send-sequence", async (req, res) => {
       }
 
       if (i !== cleanEmails.length - 1) {
-        // Add 0-3s random jitter for human-like sending intervals
         const jitterMs = Math.floor(Math.random() * 3000);
         await wait(safeDelaySec * 1000 + jitterMs);
       }
@@ -160,6 +184,7 @@ router.post("/send-sequence", async (req, res) => {
     );
 
     return res.json({
+      provider: sender.provider,
       report: {
         total: cleanEmails.length,
         sent,

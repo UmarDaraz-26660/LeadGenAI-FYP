@@ -106,6 +106,15 @@ export const initDb = async () => {
       status TEXT NOT NULL,
       created_at TIMESTAMP DEFAULT NOW()
     );`,
+    `CREATE TABLE IF NOT EXISTS gmail_tokens (
+      id SERIAL PRIMARY KEY,
+      user_email TEXT UNIQUE NOT NULL,
+      gmail_address TEXT NOT NULL,
+      refresh_token TEXT NOT NULL,
+      access_token TEXT,
+      expires_at BIGINT,
+      updated_at TIMESTAMP DEFAULT NOW()
+    );`,
   ];
 
   for (const sql of statements) {
