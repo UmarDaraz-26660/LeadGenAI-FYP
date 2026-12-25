@@ -5,18 +5,39 @@ dotenv.config();
 
 const { Pool } = pkg;
 
-const pool = process.env.DATABASE_URL
-  ? new Pool({
-      connectionString: process.env.DATABASE_URL,
-      ssl: process.env.PGSSL === "true" ? { rejectUnauthorized: false } : false,
-    })
-  : new Pool({
-      user: process.env.PGUSER || "postgres",
-      password: process.env.PGPASSWORD || "admin123",
-      host: process.env.PGHOST || "localhost",
-      port: Number(process.env.PGPORT || 5432),
-      database: process.env.PGDATABASE || "Leadgenai",
+const buildPool = () => {
+  if (process.env.DATABASE_URL) {
+    let connectionString = process.env.DATABASE_URL.trim();
+    const wantsSsl =
+      process.env.PGSSL === "true" || /sslmode=(require|verify-ca|verify-full)/i.test(connectionString);
+
+    // Strip sslmode query param so node-postgres honors rejectUnauthorized: false (required by Aiven CA)
+    if (wantsSsl) {
+      try {
+        const parsed = new URL(connectionString);
+        parsed.searchParams.delete("sslmode");
+        connectionString = parsed.toString();
+      } catch {
+        // leave connectionString as-is if URL parsing fails
+      }
+    }
+
+    return new Pool({
+      connectionString,
+      ssl: wantsSsl ? { rejectUnauthorized: false } : false,
     });
+  }
+
+  return new Pool({
+    user: process.env.PGUSER || "postgres",
+    password: process.env.PGPASSWORD || "admin123",
+    host: process.env.PGHOST || "localhost",
+    port: Number(process.env.PGPORT || 5432),
+    database: process.env.PGDATABASE || "Leadgenai",
+  });
+};
+
+const pool = buildPool();
 
 export const initDb = async () => {
   const statements = [
