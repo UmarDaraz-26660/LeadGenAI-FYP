@@ -23,6 +23,8 @@ import HashtagGenerator from "./pages/HashtagGenerator";
 import CampaignsPage from "./pages/CampaignsPage";
 import PaymentCancel from "./pages/PaymentCancel";
 import PaymentSuccess from "./pages/PaymentSuccess";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import TermsOfService from "./pages/TermsOfService";
 
 const queryClient = new QueryClient();
 
@@ -39,6 +41,8 @@ const App = () => (
         <Route path="/callback" element={<Auth />} />
         <Route path="/payment-success" element={<PaymentSuccess />} />
         <Route path="/payment-cancel" element={<PaymentCancel />} />
+        <Route path="/privacy" element={<PrivacyPolicy />} />
+        <Route path="/terms" element={<TermsOfService />} />
 
         {/* Protected Dashboard Routes */}
         <Route
