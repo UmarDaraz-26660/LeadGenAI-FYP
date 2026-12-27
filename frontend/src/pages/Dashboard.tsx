@@ -1,5 +1,6 @@
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
+import { WelcomeDialog } from "@/components/WelcomeDialog";
 import { Outlet, useLocation } from "react-router-dom";
 import { useEffect } from "react";
 import { useAuth0 } from "@auth0/auth0-react";
@@ -20,7 +21,7 @@ const PAGE_TITLES: Record<string, { title: string; subtitle: string }> = {
   },
   "/dashboard/sequences": {
     title: "Email Sequences",
-    subtitle: "Send paced outreach campaigns through your SMTP",
+    subtitle: "Send paced outreach campaigns directly from your connected Gmail account",
   },
   "/dashboard/campaigns": {
     title: "Campaigns",
@@ -28,7 +29,7 @@ const PAGE_TITLES: Record<string, { title: string; subtitle: string }> = {
   },
   "/dashboard/hashtags": {
     title: "Hashtag Generator",
-    subtitle: "Discover trending hashtags powered by Google Trends",
+    subtitle: "Discover trending platform-specific hashtags from live search suggestions",
   },
   "/dashboard/reports": {
     title: "Reports",
@@ -36,7 +37,7 @@ const PAGE_TITLES: Record<string, { title: string; subtitle: string }> = {
   },
   "/dashboard/settings": {
     title: "Settings",
-    subtitle: "Manage your SMTP credentials, profile, and plan",
+    subtitle: "Manage your profile name and connected Gmail account",
   },
 };
 
@@ -107,6 +108,7 @@ const Dashboard = () => {
           </main>
         </SidebarInset>
       </div>
+      <WelcomeDialog />
     </SidebarProvider>
   );
 };

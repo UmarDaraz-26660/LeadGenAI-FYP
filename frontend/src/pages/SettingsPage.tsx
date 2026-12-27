@@ -277,7 +277,7 @@ export default function SettingsPage() {
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Settings</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Manage your profile name and SMTP server credentials for automated email sequences.
+            Manage your profile name and connected Gmail account for email outreach.
           </p>
         </div>
 
@@ -414,62 +414,32 @@ export default function SettingsPage() {
         </CardContent>
       </Card>
 
-      {/* SMTP Configuration Card */}
-      <Card className="saas-card">
+      {/* SMTP Configuration Card (Disabled — Coming Soon) */}
+      <Card className="saas-card relative overflow-hidden opacity-75">
         <CardHeader>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-primary/15 text-indigo-400 ring-1 ring-primary/25 flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-white/[0.06] text-muted-foreground ring-1 ring-white/[0.1] flex items-center justify-center shrink-0">
                 <Server className="h-4 w-4" />
               </div>
               <div>
-                <CardTitle className="text-base font-bold text-white">SMTP Server Configuration</CardTitle>
-                <CardDescription className="text-xs">Account: {userEmail}</CardDescription>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <CardTitle className="text-base font-bold text-white/80">
+                    SMTP Server Configuration
+                  </CardTitle>
+                  <Badge className="text-[10px] uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                    Coming Soon
+                  </Badge>
+                </div>
+                <CardDescription className="text-xs mt-0.5">
+                  Custom SMTP sending is temporarily disabled while we upgrade mail server reliability. Please use <strong className="text-white/80">Gmail API (HTTPS)</strong> above.
+                </CardDescription>
               </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              {editMode && (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() => {
-                    setSmtpHost("smtp.gmail.com");
-                    setSmtpPort(587);
-                    if (!smtpUser && userEmail) setSmtpUser(userEmail);
-                    toast({
-                      title: "Gmail defaults applied",
-                      description: "Now paste your 16-character Gmail App Password and save.",
-                    });
-                  }}
-                  className="h-8 text-xs gap-1.5 border-indigo-400/30 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 hover:text-white"
-                >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Use Gmail Defaults
-                </Button>
-              )}
-
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                onClick={() => setShowGmailGuide((prev) => !prev)}
-                className="h-8 text-xs gap-1.5 text-muted-foreground hover:text-white hover:bg-white/[0.06]"
-              >
-                <HelpCircle className="h-3.5 w-3.5" />
-                Gmail Setup Guide
-                {showGmailGuide ? (
-                  <ChevronUp className="h-3.5 w-3.5" />
-                ) : (
-                  <ChevronDown className="h-3.5 w-3.5" />
-                )}
-              </Button>
             </div>
           </div>
         </CardHeader>
 
-        <CardContent className="space-y-5">
+        <CardContent className="space-y-5 pointer-events-none select-none opacity-45">
           {showGmailGuide && (
             <div className="rounded-xl border border-indigo-400/20 bg-indigo-500/[0.07] p-4 space-y-3 text-xs">
               <div className="font-semibold text-white">
@@ -589,28 +559,14 @@ export default function SettingsPage() {
             </div>
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-3 border-t border-white/[0.06]">
-              {editMode && (
-                <Button
-                  type="submit"
-                  disabled={saving}
-                  className="w-full sm:w-auto hero-gradient text-white border-0 glow-effect hover:opacity-95 gap-2"
-                >
-                  <Save className="h-4 w-4" />
-                  {saving ? "Saving..." : loaded ? "Update SMTP" : "Save SMTP"}
-                </Button>
-              )}
-
-              {loaded && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setEditMode(!editMode)}
-                  className="w-full sm:w-auto gap-2 border-white/[0.1] bg-white/[0.03] hover:bg-white/[0.08]"
-                >
-                  <Pencil className="h-3.5 w-3.5" />
-                  {editMode ? "Cancel" : "Edit Settings"}
-                </Button>
-              )}
+              <Button
+                type="button"
+                disabled
+                className="w-full sm:w-auto gap-2"
+              >
+                <Save className="h-4 w-4" />
+                Coming Soon
+              </Button>
             </div>
           </form>
         </CardContent>

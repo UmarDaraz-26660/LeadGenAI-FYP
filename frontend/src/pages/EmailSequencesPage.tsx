@@ -187,8 +187,8 @@ export default function EmailSequencePage() {
 
     if (!deliveryReady) {
       toast({
-        title: "Email not connected",
-        description: "Connect Gmail (recommended) or configure SMTP in Settings first.",
+        title: "Gmail not connected",
+        description: "Connect your Gmail account in Settings first.",
         variant: "destructive",
       });
       return;
@@ -279,7 +279,7 @@ export default function EmailSequencePage() {
             Email Sequences
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Compose an outreach campaign, test your SMTP, and send paced emails with per-recipient delivery logs.
+            Compose an outreach campaign, send a quick test email, and track per-recipient delivery logs.
           </p>
         </div>
 
@@ -303,7 +303,7 @@ export default function EmailSequencePage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
           <div className="flex items-center gap-2.5">
             <AlertTriangle className="h-4 w-4 shrink-0" />
-            <span>Connect your Gmail account (HTTPS) or configure SMTP in Settings before launching a campaign.</span>
+            <span>Connect your Gmail account in Settings before launching an email campaign.</span>
           </div>
           <Button asChild size="sm" variant="outline" className="shrink-0 gap-1.5">
             <Link to="/dashboard/settings">
