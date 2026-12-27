@@ -104,7 +104,28 @@ router.get("/gmail/callback", async (req, res) => {
       }
     );
 
-    const { access_token, refresh_token, expires_in } = tokenRes.data;
+    const { access_token, refresh_token, expires_in, scope } = tokenRes.data;
+
+    // Verify the user actually checked "Send email on your behalf" on Google's consent screen
+    let grantedScopes = String(scope || "");
+    if (!grantedScopes) {
+      try {
+        const infoRes = await axios.get("https://oauth2.googleapis.com/tokeninfo", {
+          params: { access_token },
+          timeout: 8000,
+        });
+        grantedScopes = String(infoRes.data?.scope || "");
+      } catch {
+        // leave empty if tokeninfo fails
+      }
+    }
+
+    if (!grantedScopes.includes("https://www.googleapis.com/auth/gmail.send")) {
+      console.warn("⚠️ Gmail OAuth missing gmail.send scope for:", parsedState.user_email);
+      return res.redirect(
+        `${frontendBase}/dashboard/settings?gmail=error&reason=missing_send_permission`
+      );
+    }
 
     // Fetch connected Gmail address
     const userInfoRes = await axios.get("https://www.googleapis.com/oauth2/v2/userinfo", {

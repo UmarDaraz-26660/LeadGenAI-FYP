@@ -116,9 +116,16 @@ export default function SettingsPage() {
       });
     } else if (gmailState === "error") {
       const reason = params.get("reason") || "authorization_failed";
+      const friendlyMsg =
+        reason === "missing_send_permission"
+          ? "Please check the 'Send email on your behalf' box on Google's permission screen and try connecting again."
+          : `Could not connect Gmail (${reason}).`;
       toast({
-        title: "Gmail connection failed",
-        description: `Could not connect Gmail (${reason}).`,
+        title:
+          reason === "missing_send_permission"
+            ? "Gmail send permission required"
+            : "Gmail connection failed",
+        description: friendlyMsg,
         variant: "destructive",
       });
     }
@@ -386,9 +393,14 @@ export default function SettingsPage() {
             </div>
           ) : (
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <p className="text-xs text-muted-foreground">
-                One-click Google sign-in to send outreach sequences directly from your Gmail inbox over port 443.
-              </p>
+              <div className="space-y-1">
+                <p className="text-xs text-muted-foreground">
+                  One-click Google sign-in to send outreach sequences directly from your Gmail inbox over port 443.
+                </p>
+                <p className="text-[11px] text-amber-300/90">
+                  Important: On Google&apos;s permission screen, check the &ldquo;Send email on your behalf&rdquo; box before clicking Continue.
+                </p>
+              </div>
               <Button
                 type="button"
                 onClick={handleConnectGmail}
