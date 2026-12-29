@@ -896,9 +896,9 @@ export default function ReportsPage() {
         {/* Custom Date Range */}
         <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2.5 sm:gap-3 pt-2 border-t border-white/[0.06] text-xs">
           <span className="text-muted-foreground font-medium">Custom Date Range:</span>
-          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2.5 w-full sm:w-auto">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <span className="text-muted-foreground shrink-0">From</span>
+          <div className="grid grid-cols-1 sm:flex sm:items-center gap-2.5 w-full sm:w-auto">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-muted-foreground shrink-0 w-9 sm:w-auto">From</span>
               <Input
                 type="date"
                 value={dateFrom}
@@ -906,11 +906,11 @@ export default function ReportsPage() {
                   setDateFrom(e.target.value);
                   setDatePreset("all");
                 }}
-                className="h-8 w-full sm:w-36 text-xs bg-white/[0.03] border-white/[0.08]"
+                className="h-9 sm:h-8 flex-1 sm:w-36 text-xs bg-white/[0.03] border-white/[0.08]"
               />
             </div>
-            <div className="flex items-center gap-1.5 min-w-0">
-              <span className="text-muted-foreground shrink-0">To</span>
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="text-muted-foreground shrink-0 w-9 sm:w-auto">To</span>
               <Input
                 type="date"
                 value={dateTo}
@@ -918,7 +918,7 @@ export default function ReportsPage() {
                   setDateTo(e.target.value);
                   setDatePreset("all");
                 }}
-                className="h-8 w-full sm:w-36 text-xs bg-white/[0.03] border-white/[0.08]"
+                className="h-9 sm:h-8 flex-1 sm:w-36 text-xs bg-white/[0.03] border-white/[0.08]"
               />
             </div>
           </div>

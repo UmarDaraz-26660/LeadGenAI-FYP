@@ -287,8 +287,8 @@ export default function EmailSequencePage() {
           variant="outline"
           className={
             deliveryReady
-              ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/30 self-start sm:self-auto"
-              : "bg-amber-500/10 text-amber-300 border-amber-500/30 self-start sm:self-auto"
+              ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/30 self-start sm:self-auto max-w-full truncate"
+              : "bg-amber-500/10 text-amber-300 border-amber-500/30 self-start sm:self-auto max-w-full truncate"
           }
         >
           {gmailReady

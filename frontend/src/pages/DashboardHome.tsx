@@ -197,18 +197,18 @@ const DashboardHome = () => {
   return (
     <div className="space-y-6">
       {/* Elevated Welcome Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-br from-indigo-500/15 via-card to-purple-500/10 p-6 sm:p-7 shadow-[0_10px_40px_-15px_rgba(99,102,241,0.3)]">
+      <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-gradient-to-br from-indigo-500/15 via-card to-purple-500/10 p-4 sm:p-7 shadow-[0_10px_40px_-15px_rgba(99,102,241,0.3)]">
         <div className="pointer-events-none absolute -top-20 -right-20 h-60 w-60 rounded-full hero-gradient opacity-20 blur-3xl" />
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-400/25 bg-indigo-500/10 px-3 py-0.5 text-[11px] font-medium text-indigo-300 mb-2.5">
-              <Sparkles className="h-3 w-3" />
-              AI Outreach Command Center
+              <Sparkles className="h-3 w-3 shrink-0" />
+              <span>AI Outreach Command Center</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            <h1 className="text-xl sm:text-3xl font-extrabold tracking-tight text-white break-words">
               Welcome back, <span className="text-gradient">{welcomeName}</span>
             </h1>
-            <p className="text-sm text-muted-foreground mt-1">
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1">
               Track scraped leads, email deliverability, and active campaigns at a glance.
             </p>
           </div>
@@ -245,21 +245,21 @@ const DashboardHome = () => {
       )}
 
       {/* KPI Cards */}
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
         {cards.map((stat) => (
           <Card key={stat.title} className="saas-card-hover overflow-hidden">
             <div className={`h-0.5 w-full bg-gradient-to-r ${stat.topBar}`} />
-            <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0">
-              <CardTitle className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <CardHeader className="flex flex-row items-center justify-between p-3.5 sm:p-6 pb-1.5 sm:pb-2 space-y-0 gap-2">
+              <CardTitle className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-muted-foreground leading-tight">
                 {stat.title}
               </CardTitle>
-              <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${stat.accent}`}>
-                <stat.icon className="h-4 w-4" />
+              <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0 ${stat.accent}`}>
+                <stat.icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </div>
             </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-extrabold tracking-tight text-white">{stat.value}</div>
-              <p className="text-xs text-muted-foreground mt-1">{stat.subtitle}</p>
+            <CardContent className="p-3.5 sm:p-6 pt-0">
+              <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">{stat.value}</div>
+              <p className="text-[11px] sm:text-xs text-muted-foreground mt-0.5 sm:mt-1 leading-snug">{stat.subtitle}</p>
             </CardContent>
           </Card>
         ))}
